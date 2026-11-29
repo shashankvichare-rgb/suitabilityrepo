@@ -104,7 +104,7 @@
       function draw() {
         var fl = S[key];
         box.classList.toggle('has', !!fl);
-        box.innerHTML = (fl ? '<span class="thumb">' + ic('file-text') + '</span><span class="meta"><b>' + esc(fl.name) + '</b><span>' + esc(fl.size) + (fl.sample ? ' · sample for the demo' : '') + '</span></span><span class="swap">Replace</span>'
+        box.innerHTML = (fl ? '<span class="thumb">' + ic('file-text') + '</span><span class="meta"><b>' + esc(fl.name) + '</b><span>' + esc(fl.size) + '</span></span><span class="swap">Replace</span>'
           : ic('upload') + '<b>Tap to upload the ' + side + ' side</b><span>JPG, PNG or PDF · Max 5 MB</span>') +
           '<input type="file" accept="image/*,application/pdf" aria-label="Upload vaccination card ' + side + ' side">';
         P.icons(box);
@@ -132,7 +132,7 @@
       if (!yes || !S.pedChecked || !m) html = '';
       else if (m.group === 'g1') html = '<div class="res res--ok">' + ic('circle-check-filled') + '<div><b>This does not count as a serious existing condition.</b>You can carry on with the proposal. Thank you for telling us.</div></div>';
       else if (m.group === 'g3') { block = true; html = '<div class="res res--stop">' + ic('circle-x-filled') + '<div><b>Thank you for being honest about this condition.</b>Sorry, this pre-existing condition cannot be insured, so we have to end the journey here. Thank you for your time.</div></div>'; }
-      else if (m.group === 'unknown') { block = true; html = '<div class="res res--wait">' + ic('clock') + '<div><b>Let us check this and get back to you.</b>We have shared your answer with Symbo and Bajaj General. You will hear from us on +91 ' + esc(lead.mobile) + ' before you can continue.<br><button type="button" class="textlink" id="pedDemoSkip">Continue anyway (demo only)' + ic('arrow-right') + '</button></div></div>'; }
+      else if (m.group === 'unknown') { block = true; html = '<div class="res res--wait">' + ic('clock') + '<div><b>Let us check this and get back to you.</b>We have shared your answer with Symbo and Bajaj General. You will hear from us on +91 ' + esc(lead.mobile) + ' before you can continue.</div></div>'; }
       else {
         var v = parseFloat(S.pedValue);
         if (isNaN(v)) { block = true; html = ''; }
@@ -208,7 +208,7 @@
     $('#k_change').addEventListener('click', function () { step('aadhaar'); });
     $('#k_verify').addEventListener('click', function () {
       var box = $('[data-f="otp"]');
-      if (otp.value !== '123456') { setErr(box, 'That OTP is not right. The demo OTP is 123456.'); return; }
+      if (otp.value !== '123456') { setErr(box, 'That OTP is not right. Check it and try again.'); return; }
       setErr(box, '');
       if (S.aadhaarLast4 === '0000') { step('fail'); return; }
       S.kyc = true; save(); step('done');

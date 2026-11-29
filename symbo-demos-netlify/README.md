@@ -32,6 +32,12 @@ card, existing-condition check), `kyc.html` (Aadhaar OTP), `payment.html` and `t
 `pet.js` drives the landing pages and `flow.js` the steps after the quote. Nothing is sent anywhere: sample values are
 prefilled, the OTP and payment are simulated, and progress is kept in the browser's session storage.
 
+The screens carry no "demo" wording, so whoever presents needs to know three things. On KYC the Aadhaar number and
+the OTP (123456) are filled in already; an Aadhaar number ending in 0000 fails on purpose and shows the upload
+fallback. On "Your details", an existing condition the rules do not recognise stops the journey ("Let us check this
+and get back to you"), as it would for a customer: change the condition or choose No to carry on. Payment is
+simulated and no money moves.
+
 `variant-toggle.js` is the only site-specific piece. It is loaded first in `<body>` on every page: it adds the
 Variation 1 / Variation 2 bar above the header on `a.html` and `b.html`, and keeps the session menu clear of the
 pages' bottom bars on small screens. To update the journey, copy the new files over `a.html`, `b.html`, `quote.html`,
