@@ -2,8 +2,8 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="robots" content="noindex, nofollow">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
 <meta name="theme-color" content="#D3434F">
 <title>Pet health insurance · PawsIndia</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,7 +36,11 @@
         <button class="btn btn--white btn--lg" data-buy>Check my details and see my price<i class="ic" data-i="arrow-right"></i></button>
       </div>
     </div>
-    <div class="finder" data-finder data-compact></div>
+    <div class="nearcard">
+      <div class="nearcard__head"><i class="ic" data-i="map-pin"></i>Closest to <span data-v="pincode">400052</span></div>
+      <div class="hlist hlist--one" data-near-list="2"></div>
+      <button type="button" class="nearcard__all" data-finder-open><i class="ic" data-i="map-search"></i>See all <span data-v="hCount">65</span> hospitals<i class="ic" data-i="arrow-right"></i></button>
+    </div>
   </div>
 </section>
 
@@ -90,8 +94,7 @@
       </div>
       <img class="only-d" src="assets/doctor.png" alt="A vet holding a labrador puppy">
     </div>
-    <h3 class="subhead">Find a cashless vet in any city</h3>
-    <div class="finder" data-finder></div>
+    <button type="button" class="btn btn--line" style="margin-top:18px" data-finder-open><i class="ic" data-i="map-search"></i>Find a cashless vet in any city</button>
   </div>
 </section>
 
@@ -117,7 +120,7 @@
         <div class="timeline">
           <div class="tl"><div class="tl__dot" style="background:var(--ok)"><i class="ic" data-i="bandage"></i></div><div><div class="tl__when" style="color:var(--ok)">Day 1</div><h3>Accidents</h3><p>Covered from the day the policy starts.</p></div></div>
           <div class="tl"><div class="tl__dot" style="background:#C98A2B"><i class="ic" data-i="virus"></i></div><div><div class="tl__when" style="color:#A86F1C">Day 31</div><h3>Illnesses</h3><p>Covered after the first 30 days.</p></div></div>
-          <div class="tl"><div class="tl__dot" style="background:var(--brand)"><i class="ic" data-i="history"></i></div><div><div class="tl__when" style="color:var(--brand-ink)">After a waiting period</div><h3>Existing conditions</h3><p>Usually 36 months. An add-on brings some down to 12 months.</p></div></div>
+          <div class="tl"><div class="tl__dot" style="background:var(--brand)"><i class="ic" data-i="history"></i></div><div><div class="tl__when" style="color:var(--brand-ink)">After a waiting period</div><h3>Existing conditions</h3><p>Usually 36 months. For some conditions you can pay extra to cut this to 12 months.</p></div></div>
         </div>
         <div class="note"><i class="ic" data-i="info-circle"></i><span>Some serious or terminal conditions cannot be insured. We ask about your pet's health and confirm before you pay.</span></div>
       </div>
@@ -132,12 +135,10 @@
       </div>
     </div>
 
-    <h3 class="subhead">Optional add-ons, at extra cost</h3>
-    <div class="addons addons--scroll">
-      <div class="addon"><div class="iconbox"><i class="ic" data-i="medicine-syrup"></i></div><div><h3>Consumables</h3><p>Pays for most consumables used during a procedure.</p></div></div>
-      <div class="addon"><div class="iconbox"><i class="ic" data-i="hourglass-low"></i></div><div><h3>Shorter waiting period</h3><p>Brings the wait for some existing conditions down to 12 months.</p></div></div>
-      <div class="addon"><div class="iconbox"><i class="ic" data-i="home-heart"></i></div><div><h3>Pet stay if you are in hospital</h3><p>A daily stay for your pet at a facility when no one else can care for them.</p></div></div>
-      <div class="addon"><div class="iconbox"><i class="ic" data-i="shield-half-filled"></i></div><div><h3>Third-party liability</h3><p>If your pet injures someone or damages property and you are taken to court.</p></div></div>
+    <h3 class="subhead">Included in the price</h3>
+    <div class="included">
+      <div class="incl"><div class="iconbox"><i class="ic" data-i="medicine-syrup"></i></div><div><span class="tag">Included</span><h3>Consumables Plus</h3><p>Pays for most consumables used during your pet's treatment.</p></div></div>
+      <div class="incl"><div class="iconbox"><i class="ic" data-i="shield-half-filled"></i></div><div><span class="tag">Included</span><h3>Third-party liability</h3><p>Up to ₹5 lakh if your pet injures someone or damages property and you are held liable.</p></div></div>
     </div>
   </div>
 </section>
@@ -151,8 +152,8 @@
     <div class="steps">
       <div class="step"><div><h3>Check your details</h3><p>They are filled in already. Fix anything that is wrong.</p></div></div>
       <div class="step"><div><h3>See your price</h3><p>One plan, one price, for 3 years.</p></div></div>
-      <div class="step"><div><h3>Tell us about your pet's health</h3><p>And upload the vaccination card, front and back.</p></div></div>
-      <div class="step"><div><h3>Pay and finish KYC</h3><p>Your policy arrives on your phone.</p></div></div>
+      <div class="step"><div><h3>Add your pet's details</h3><p>Its health, and the vaccination card, front and back.</p></div></div>
+      <div class="step"><div><h3>Verify KYC, then pay</h3><p>Aadhaar OTP, then payment. Your policy arrives on your phone.</p></div></div>
     </div>
   </div>
 </section>
@@ -165,9 +166,9 @@
       <img class="only-d" src="assets/couch.png" alt="" style="width:300px">
     </div>
     <div class="faq">
-      <details open><summary><i class="ic" data-i="currency-rupee"></i><span>How much does it cost?</span><i class="ic chev" data-i="chevron-down"></i></summary><p>Around ₹11,000 for 3 years, paid once. That is about ₹10 a day. The exact premium depends on your age, your pet's health and any add-ons you pick, and you see it before you pay.</p></details>
+      <details open><summary><i class="ic" data-i="currency-rupee"></i><span>How much does it cost?</span><i class="ic chev" data-i="chevron-down"></i></summary><p>Around ₹11,000 for 3 years, paid once. That is about ₹10 a day. The exact premium depends on your age and your pet's health, and you see it before you pay. Consumables Plus and third-party liability are included.</p></details>
       <details><summary><i class="ic" data-i="paw"></i><span>Is my pet eligible?</span><i class="ic chev" data-i="chevron-down"></i></summary><p>Dogs and cats of every breed can join from 3 months old. There is no upper age limit.</p></details>
-      <details><summary><i class="ic" data-i="history"></i><span>My pet already has a health condition. Can I still buy?</span><i class="ic chev" data-i="chevron-down"></i></summary><p>Yes, you can apply. Most existing conditions are covered after a waiting period, usually 36 months, or 12 months for some conditions with the add-on. Some serious or terminal conditions cannot be insured. We ask about it and confirm before you pay.</p></details>
+      <details><summary><i class="ic" data-i="history"></i><span>My pet already has a health condition. Can I still buy?</span><i class="ic chev" data-i="chevron-down"></i></summary><p>Yes, you can apply. Most existing conditions are covered after a waiting period, usually 36 months. For some conditions you can pay extra to cut this to 12 months. Some serious or terminal conditions cannot be insured. We ask about it and confirm before you pay.</p></details>
       <details><summary><i class="ic" data-i="building-hospital"></i><span>How does cashless treatment work?</span><i class="ic chev" data-i="chevron-down"></i></summary><p>At a network hospital, show your policy ID card and your pet's vaccination card. The hospital sends the bill for covered treatment to the insurer and is paid directly.</p></details>
       <details><summary><i class="ic" data-i="receipt-rupee"></i><span>What if there is no network hospital near me?</span><i class="ic chev" data-i="chevron-down"></i></summary><p>Use any vet. Pay the bill, then send the bills and reports online. The claim is paid to your bank account.</p></details>
       <details><summary><i class="ic" data-i="file-text"></i><span>What documents do I need?</span><i class="ic chev" data-i="chevron-down"></i></summary><p>Your pet's vaccination card, front and back, and a quick KYC for you.</p></details>

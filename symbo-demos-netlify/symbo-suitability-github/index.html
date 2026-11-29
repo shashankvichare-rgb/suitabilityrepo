@@ -1285,8 +1285,8 @@ a:hover{color:#00c98f}
               <span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;color:#006d41;text-transform:uppercase">05 / Pet insurance journey</span>
               <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#1b1c1c;background:#fdd340;padding:3px 9px;border-radius:9999px">New</span>
             </div>
-            <h3 style="margin:0;font-family:'Inter Tight',sans-serif;font-weight:500;font-size:28px;letter-spacing:-.02em;color:#013a51">Pet cover landing, 2 variations</h3>
-            <p style="margin:0;font-size:15px;line-height:1.65;color:#3c4a40;text-wrap:pretty">A partner-branded pet insurance landing page in 2 variations: reasons first and cashless vets first. Find cashless vets by pincode, check the prefilled details and see the 3-year price.</p>
+            <h3 style="margin:0;font-family:'Inter Tight',sans-serif;font-weight:500;font-size:28px;letter-spacing:-.02em;color:#013a51">Pet cover, landing to policy</h3>
+            <p style="margin:0;font-size:15px;line-height:1.65;color:#3c4a40;text-wrap:pretty">A partner-branded pet insurance page with 2 landing variations. Find cashless vets by pincode, see the 3-year price, fill in the proposal, verify KYC, pay and get the policy ID card.</p>
             <span style="margin-top:auto;padding-top:12px;font-family:'Inter Tight',sans-serif;font-size:15px;font-weight:600;color:#006d41;display:flex;align-items:center;gap:8px">Open pet insurance demo <i class="ph-bold ph-arrow-up-right"></i></span>
           </div>
         </a>
@@ -1363,7 +1363,7 @@ class Component extends DCLogic {
     const jt = tick % 6;
     const journeyRecs = [['Extended Warranty', '₹1,592'], ['Hospital Cash & EMI', '₹999'], ['Home & Digital Assist', '₹1,199']].map(([name, price], i) => ({ name, price, op: i < jt ? 1 : 0, tf: i < jt ? 'none' : 'translateY(8px)' }));
     const pt = tick % 7;
-    const petSteps = ['Why', 'Vets', 'Cover', 'Details', 'Price', 'Sign up'].map((label, i) => ({ label, bg: i < pt ? '#23885C' : i === pt ? '#D3434F' : '#EFE5DF', fg: i <= pt ? '#2A2629' : '#9a9095' }));
+    const petSteps = ['Landing', 'Price', 'Details', 'KYC', 'Pay', 'Policy'].map((label, i) => ({ label, bg: i < pt ? '#23885C' : i === pt ? '#D3434F' : '#EFE5DF', fg: i <= pt ? '#2A2629' : '#9a9095' }));
     const mt = tick % 4;
     const addonDefs = [['Zero depreciation', 2140], ['Engine protect', 1180], ['Roadside assistance', 399]];
     const motorAddons = addonDefs.map(([name, p], i) => {

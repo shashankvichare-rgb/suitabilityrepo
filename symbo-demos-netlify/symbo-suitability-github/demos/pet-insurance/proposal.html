@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Your details · Pet health insurance · PawsIndia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pet.css">
+</head>
+<body data-page="proposal">
+<script src="variant-toggle.js"></script>
+
+<header class="apphdr">
+  <div class="apphdr__in">
+    <a class="apphdr__back" href="quote.html" aria-label="Back to your price"><i class="ic" data-i="chevron-left"></i></a>
+    <h1>About you and your furry friend!</h1>
+    <span class="brand only-d"><img src="assets/logo.png" alt="PawsIndia"></span>
+  </div>
+  <div class="prog"><div class="prog__bars"><i class="on"></i><i class="on"></i><i></i></div><div class="prog__label">Step 2 of 3 · Your details</div></div>
+</header>
+
+<main class="fwrap">
+  <div class="fhead">
+    <h2>Your details</h2>
+    <p>The policy is issued in your name. Policy documents are sent to your email. Most of this is filled in already: check it and pick the few that are empty.</p>
+  </div>
+
+  <div class="fmain">
+    <section class="fsec" aria-labelledby="s_prop">
+      <h3 id="s_prop"><i class="ic" data-i="user"></i>Proposer</h3>
+      <div class="fgrid">
+        <div class="field"><label for="p_first">First name <span class="req">*</span></label><input class="inp" id="p_first" readonly></div>
+        <div class="field"><label for="p_last">Last name <span class="req">*</span></label><input class="inp" id="p_last" readonly></div>
+        <div class="field field--full" data-f="dob"><label for="p_dob">Date of birth <span class="req">*</span></label><input class="inp" id="p_dob" type="date" autocomplete="bday"><small></small></div>
+        <div class="field field--full" data-f="gender"><label for="p_gender">Gender <span class="req">*</span></label><select class="inp" id="p_gender"><option value="" disabled>Select gender</option><option>Male</option><option>Female</option><option>Other</option></select><small></small></div>
+        <div class="field field--full"><label for="p_mobile">Mobile number <span class="req">*</span></label><div class="inp locked"><span class="pre">+91</span><input id="p_mobile" readonly></div><small class="hint2">Prefilled from your enquiry.</small></div>
+        <div class="field field--full" data-f="email"><label for="p_email">Email <span class="req">*</span></label><input class="inp" id="p_email" type="email" autocomplete="email" placeholder="you@example.com"><small>Policy documents will be sent here.</small></div>
+      </div>
+    </section>
+
+    <section class="fsec" aria-labelledby="s_addr">
+      <h3 id="s_addr"><i class="ic" data-i="map-pin"></i>Address</h3>
+      <div class="fgrid">
+        <div class="field field--full" data-f="addr1"><label for="p_addr1">Address line 1 <span class="req">*</span></label><input class="inp" id="p_addr1" autocomplete="address-line1" placeholder="House / flat no., building, street"><small></small></div>
+        <div class="field field--full" data-f="addr2"><label for="p_addr2">Address line 2</label><input class="inp" id="p_addr2" autocomplete="address-line2" placeholder="Area, landmark (optional)"><small></small></div>
+        <div class="field field--full"><label for="p_pincode">Pincode <span class="req">*</span></label><input class="inp" id="p_pincode" readonly><small class="hint2">City and state fill automatically from your pincode.</small></div>
+        <div class="field"><label for="p_city">City <span class="req">*</span></label><input class="inp" id="p_city" readonly></div>
+        <div class="field"><label for="p_state">State <span class="req">*</span></label><input class="inp" id="p_state" readonly></div>
+      </div>
+    </section>
+
+    <section class="fsec" aria-labelledby="s_nom">
+      <h3 id="s_nom"><i class="ic" data-i="heart-handshake"></i>Nominee</h3>
+      <div class="fgrid">
+        <div class="field field--full" data-f="nomName"><label for="p_nomName">Nominee name <span class="req">*</span></label><input class="inp" id="p_nomName" placeholder="Full name of nominee"><small></small></div>
+        <div class="field field--full" data-f="nomRel"><label for="p_nomRel">Relationship with nominee <span class="req">*</span></label><select class="inp" id="p_nomRel"></select><small></small></div>
+      </div>
+    </section>
+
+    <section class="fsec" aria-labelledby="s_pet">
+      <h3 id="s_pet"><i class="ic" data-i="paw"></i>Pet details</h3>
+      <div class="fgrid">
+        <div class="field field--full" data-f="petName"><label for="p_petName">Name <span class="req">*</span></label><input class="inp" id="p_petName" placeholder="Enter your pet’s name"><small></small></div>
+        <div class="field field--full" data-f="petDob"><label for="p_petDob">Date of birth <span class="req">*</span></label><input class="inp" id="p_petDob" type="date"><small>An estimate is fine for a rescued pet.</small></div>
+        <div class="field field--full" data-f="petGender"><label for="p_petGender">Gender <span class="req">*</span></label><select class="inp" id="p_petGender"><option value="" disabled>Select gender</option><option>Male</option><option>Female</option></select><small></small></div>
+        <div class="field field--full" data-f="breed"><label for="p_breed">Breed / species <span class="req">*</span></label><select class="inp" id="p_breed"></select><small></small></div>
+        <div class="field field--full" data-f="tag"><label for="p_tag">Identification tag <span class="req">*</span></label><input class="inp" id="p_tag" placeholder="Enter tag / microchip number"><small></small></div>
+        <div class="field field--full" data-f="petDesc"><label for="p_petDesc">Identification description <span class="req">*</span></label><input class="inp" id="p_petDesc" placeholder="Describe identifying marks, colour, etc."><small></small></div>
+        <div class="field field--full" data-f="vacFront"><span class="lbl">Vaccination card (front) <span class="req">*</span></span><label class="upload" data-upload="vacFront"></label><small></small></div>
+        <div class="field field--full" data-f="vacBack"><span class="lbl">Vaccination card (back) <span class="req">*</span></span><label class="upload" data-upload="vacBack"></label><small></small></div>
+      </div>
+    </section>
+
+    <section class="fsec" aria-labelledby="s_ped">
+      <h3 id="s_ped"><i class="ic" data-i="history"></i>Your pet’s health</h3>
+      <div class="field" data-f="ped">
+        <span class="lbl" id="pedQ">Does your pet have a pre-existing disease, or is it being treated or on medication for any condition? <span class="req">*</span></span>
+        <div class="choice" role="radiogroup" aria-labelledby="pedQ"><label><input type="radio" name="ped" value="yes">Yes</label><label><input type="radio" name="ped" value="no">No</label></div>
+        <small></small>
+      </div>
+      <div id="pedNo" class="res res--warn" hidden><i class="ic" data-i="info-circle"></i><div><b>Please be honest here.</b>An undisclosed condition can affect your claims later. If your pet is being treated for anything, choose Yes.</div></div>
+      <div id="pedBox" class="fgrid" hidden>
+        <div class="field field--full" data-f="pedText"><label for="p_pedText">What is the condition? <span class="req">*</span></label><textarea class="inp" id="p_pedText" placeholder="For example: diabetes, skin allergy, ear infection"></textarea><small>Write it in your own words.</small></div>
+        <div class="field field--full" id="pedValWrap" hidden><label for="p_pedValue" id="pedValLbl">Latest report value</label><input class="inp" id="p_pedValue" inputmode="decimal"><small>From your pet’s most recent vet report.</small></div>
+        <div class="field--full"><button type="button" class="btn btn--line" id="pedCheck">Check this condition</button></div>
+        <div class="field--full" id="pedRes" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <label class="declare" id="declareRow"><input type="checkbox" id="p_declare"><span>I confirm these details and the health declaration are correct, and I accept the Terms &amp; Conditions and Privacy Policy.</span></label>
+    <div class="errbanner" id="errBanner" role="alert"><i class="ic" data-i="alert-triangle"></i><span></span></div>
+
+    <div class="actbar">
+      <a class="btn btn--line" href="quote.html">Back</a>
+      <button class="btn btn--lg" id="btnNext" type="button">Continue<i class="ic" data-i="arrow-right"></i></button>
+    </div>
+  </div>
+
+  <aside class="fside">
+    <div class="sumcard">
+      <div class="sumcard__top"><small>Pet health plan · 3 years</small><b data-s="sTotal">₹11,379</b><span>About <span data-s="sDay">₹10</span> a day · GST included</span></div>
+      <div class="rows mini-rows">
+        <div><span>Sum insured</span><b>₹5,00,000</b></div>
+        <div><span>Covers</span><b data-s="petNameCap">Bruno</b></div>
+        <div><span>Consumables Plus</span><b>Included</b></div>
+        <div><span>Third-party liability</span><b>Included</b></div>
+        <div data-if-waiver hidden><span>12-month existing-condition cover</span><b data-s="sWaiver"></b></div>
+      </div>
+    </div>
+    <div class="nearbox" data-near-one></div>
+  </aside>
+</main>
+
+<script src="icons.js"></script>
+<script src="hospitals.js"></script>
+<script src="pet.js"></script>
+<script src="flow.js"></script>
+</body>
+</html>

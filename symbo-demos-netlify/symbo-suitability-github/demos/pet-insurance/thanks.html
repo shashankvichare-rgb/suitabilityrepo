@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#D3434F">
+<title>Thank you · Pet health insurance · PawsIndia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pet.css">
+</head>
+<body data-page="thanks">
+<script src="variant-toggle.js"></script>
+
+<header class="hdr" style="background:var(--brand);border-bottom:none">
+  <div class="wrap hdr__in">
+    <span class="brand"><img src="assets/logo.png" alt="PawsIndia" style="background:#fff;border-radius:10px;padding:2px 6px"><span class="brand__by" style="color:#FFE1DE;border-color:rgba(255,255,255,.3)">powered by<b style="color:#fff">Symbo Insurance</b></span></span>
+  </div>
+</header>
+
+<main class="thx">
+  <section class="thx__hero">
+    <div>
+      <span class="thx__tick"><i class="ic" data-i="check"></i></span>
+      <h1>Thank you for insuring <span data-s="petNameCap">Bruno</span>!</h1>
+      <p>Payment of <span data-s="paid">₹11,379</span> received. Your policy is issued and on its way to <span data-s="email">your email</span>.</p>
+    </div>
+    <img src="assets/sitting-lab.png" alt="A happy labrador sitting">
+  </section>
+
+  <section class="idcard" aria-label="Policy ID card">
+    <div class="idcard__top"><span>Pet health insurance · ID card</span><i class="ic" data-i="paw"></i></div>
+    <div class="idcard__name" data-s="petNameCap">Bruno</div>
+    <div class="idcard__grid">
+      <div><small>Policy number</small><b data-s="policyNo"></b></div>
+      <div><small>Valid until</small><b data-s="until"></b></div>
+      <div><small>Policyholder</small><b data-v="name">Aarav Mehta</b></div>
+      <div><small>Sum insured</small><b>₹5,00,000 a year</b></div>
+      <div><small>Insurer</small><b>Bajaj General</b></div>
+      <div><small>Paid by</small><b data-s="method">UPI</b></div>
+    </div>
+  </section>
+
+  <section class="fsec" aria-labelledby="t_next">
+    <h3 id="t_next"><i class="ic" data-i="clipboard-check"></i>What happens next</h3>
+    <div class="nextlist">
+      <div class="next"><i class="ic" data-i="mail"></i><div><b>Policy documents</b><span>The policy and ID card are emailed to <span data-s="email"></span> and sent on WhatsApp to <span data-v="mobile">+91 98200 12345</span>.</span></div></div>
+      <div class="next"><i class="ic" data-i="building-hospital"></i><div><b>Cashless at the vet</b><span>Show this ID card and <span data-s="petNameCap">Bruno</span>’s vaccination card at any network hospital.</span></div></div>
+      <div class="next"><i class="ic" data-i="bandage"></i><div><b>Cover starts tomorrow</b><span>Accidents from day 1, illnesses after 30 days.</span></div></div>
+      <div class="next"><i class="ic" data-i="vaccine"></i><div><b>Keep vaccinations on time</b><span>Claims depend on yearly vaccines and check-ups.</span></div></div>
+    </div>
+  </section>
+
+  <section class="fsec" aria-labelledby="t_near">
+    <h3 id="t_near"><i class="ic" data-i="map-pin"></i>Your nearest cashless hospitals</h3>
+    <div class="hlist hlist--one" data-near-list="2" style="margin:0 -18px"></div>
+    <button type="button" class="btn btn--line" data-finder-open><i class="ic" data-i="map-search"></i>See all <span data-v="hCount">65</span> hospitals</button>
+    <div class="mini-rows" style="border-top:1px solid var(--line);padding-top:14px">
+      <div><span>Claims helpline</span><b>1800 209 5858</b></div>
+      <div><span>Claims email</span><b>petcare@bajajgeneral.com</b></div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot" style="padding-bottom:40px">
+  <div class="wrap foot__in">
+    <div class="legal">
+      <div><b>Insurance is the subject matter of solicitation.</b> Underwritten by Bajaj General Insurance Limited, IRDAI Reg. No. 113. Product: My Family Complete, UIN BAJHLIP27081V012627. Symbo [Broker / Corporate Agent] Registration No. [XXXX].</div>
+    </div>
+    <div class="foot__copy">© 2026 PawsIndia · powered by Symbo Insurance</div>
+  </div>
+</footer>
+
+<script src="icons.js"></script>
+<script src="hospitals.js"></script>
+<script src="pet.js"></script>
+<script src="flow.js"></script>
+</body>
+</html>

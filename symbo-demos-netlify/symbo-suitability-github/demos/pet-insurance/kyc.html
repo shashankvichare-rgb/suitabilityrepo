@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>KYC verification · Pet health insurance · PawsIndia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pet.css">
+</head>
+<body data-page="kyc">
+<script src="variant-toggle.js"></script>
+
+<header class="apphdr">
+  <div class="apphdr__in">
+    <a class="apphdr__back" href="proposal.html" aria-label="Back to your details"><i class="ic" data-i="chevron-left"></i></a>
+    <h1>KYC verification</h1>
+    <span class="brand only-d"><img src="assets/logo.png" alt="PawsIndia"></span>
+  </div>
+  <div class="prog"><div class="prog__bars"><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="prog__label">Step 3 of 3 · KYC verification</div></div>
+</header>
+
+<main class="fwrap">
+  <div class="fhead">
+    <h2>Aadhaar verification</h2>
+    <p>Verify your identity to continue buying your pet insurance. You pay after this step.</p>
+  </div>
+
+  <div class="fmain">
+    <section class="fsec kyc on" data-step="aadhaar" aria-label="Enter Aadhaar">
+      <div class="field" data-f="aadhaar"><label for="k_aadhaar">Enter your Aadhaar number <span class="req">*</span></label><input class="inp aad" id="k_aadhaar" inputmode="numeric" autocomplete="off" placeholder="0000 0000 0000" maxlength="14"><small>Numbers only · 12 digits</small></div>
+      <label class="declare" id="k_consentRow"><input type="checkbox" id="k_consent"><span>I consent to receive an OTP on the mobile number linked to my Aadhaar for verification to buy Pet Insurance.</span></label>
+      <button type="button" class="btn btn--lg btn--block" id="k_send">Send OTP</button>
+      <div class="privacy"><i class="ic" data-i="lock"></i><span>Your Aadhaar number is used only for KYC with the insurer and is never stored in full.</span></div>
+      <div class="demo"><i class="ic" data-i="info-circle"></i><span>Demo: a sample Aadhaar number is filled in. One ending in 0000 fails, to show the upload fallback.</span></div>
+    </section>
+
+    <section class="fsec kyc" data-step="otp" aria-label="Enter OTP">
+      <div class="res res--ok"><i class="ic" data-i="message-check"></i><div><b>OTP sent</b>to the mobile number linked to Aadhaar <span data-s="aadhaar">XXXX XXXX 0123</span>.</div></div>
+      <div class="field" data-f="otp"><label for="k_otp">Enter the 6-digit OTP <span class="req">*</span></label><input class="inp otp" id="k_otp" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><small></small></div>
+      <div class="resend"><span>Didn’t get it? Resend in 0:30</span><button type="button" class="textlink" id="k_change">Change Aadhaar number</button></div>
+      <button type="button" class="btn btn--lg btn--block" id="k_verify">Verify OTP</button>
+      <div class="demo"><i class="ic" data-i="info-circle"></i><span>Demo OTP: 123456 (already filled in)</span></div>
+    </section>
+
+    <section class="fsec kyc" data-step="fail" aria-label="Upload Aadhaar">
+      <div class="res res--stop"><i class="ic" data-i="alert-triangle"></i><div><b>We could not verify your Aadhaar with OTP.</b>Upload a copy of your Aadhaar card to continue.</div></div>
+      <label class="upload"><i class="ic" data-i="upload"></i><b>Tap to upload your Aadhaar card</b><span>JPG, PNG or PDF · Max 5 MB</span><input type="file" id="k_upload" accept="image/*,application/pdf" aria-label="Upload Aadhaar card"></label>
+    </section>
+
+    <section class="fsec kyc" data-step="done" aria-label="KYC verified">
+      <div class="verified"><div class="iconbox iconbox--round"><i class="ic" data-i="check"></i></div><div><b>KYC verified</b><span>Aadhaar <span data-s="aadhaar">XXXX XXXX 0123</span> matches <span data-v="name">Aarav Mehta</span>.</span></div></div>
+      <p style="color:var(--muted);font-weight:700">Last step: pay for your policy. It is issued as soon as the payment goes through.</p>
+      <div class="actbar">
+        <a class="btn btn--line" href="proposal.html">Back</a>
+        <button type="button" class="btn btn--lg" data-pay>Continue to payment<i class="ic" data-i="arrow-right"></i></button>
+      </div>
+    </section>
+  </div>
+
+  <aside class="fside">
+    <div class="sumcard">
+      <div class="sumcard__top"><small>Pet health plan · 3 years</small><b data-s="sTotal">₹11,379</b><span>About <span data-s="sDay">₹10</span> a day · GST included</span></div>
+      <div class="rows mini-rows">
+        <div><span>Sum insured</span><b>₹5,00,000</b></div>
+        <div><span>Covers</span><b data-s="petNameCap">Bruno</b></div>
+        <div><span>Consumables Plus</span><b>Included</b></div>
+        <div><span>Third-party liability</span><b>Included</b></div>
+        <div data-if-waiver hidden><span>12-month existing-condition cover</span><b data-s="sWaiver"></b></div>
+      </div>
+    </div>
+  </aside>
+</main>
+
+<script src="icons.js"></script>
+<script src="hospitals.js"></script>
+<script src="pet.js"></script>
+<script src="flow.js"></script>
+</body>
+</html>

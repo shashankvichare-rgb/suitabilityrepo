@@ -32,17 +32,18 @@
   /* TODO: MOCK rates carried over from the earlier demo engine. Replace with the Quote API. */
   function price(lead) {
     var base = lead.petType === 'cat' ? 9980 : 10482;
-    var a = ownerAge(lead.dob) || 32;
+    var a = +lead.age || ownerAge(lead.dob) || 32;
     var f = a < 36 ? 1 : a < 46 ? 1.02 : a < 56 ? 1.05 : 1.09;
-    var net = Math.round(base * f), disc = Math.round(net * 0.08), gst = Math.round((net - disc) * 0.18);
-    var total = net - disc + gst;
-    return { net: net, disc: disc, gst: gst, total: total, perDay: Math.round(total / DAYS) };
+    var net = Math.round(base * f), waiver = lead.pedWaiver ? Math.round(net * 0.12) : 0;
+    var disc = Math.round((net + waiver) * 0.08), gst = Math.round((net + waiver - disc) * 0.18);
+    var total = net + waiver - disc + gst;
+    return { net: net, waiver: waiver, disc: disc, gst: gst, total: total, perDay: Math.round(total / DAYS) };
   }
 
   /* ---------------- lead (prefilled details) ---------------- */
-  var KEY = 'petins:lead:v3';
-  /* TODO: sample only. The partner passes name, surname, DOB, city, state, pincode, pet type and pet age through the lead API. */
-  var DEMO_LEAD = { first: 'Aarav', last: 'Mehta', dob: '1991-03-14', mobile: '9820012345', pincode: '400052', city: 'Mumbai', state: 'Maharashtra', petType: 'dog', petAge: '3', partner: 'PawsIndia' };
+  var KEY = 'petins:lead:v4';
+  /* TODO: sample only. The partner passes name, surname, age/DOB, city, state, pincode and pet type through the lead API. */
+  var DEMO_LEAD = { first: 'Aarav', last: 'Mehta', age: '35', mobile: '9820012345', pincode: '400052', city: 'Mumbai', state: 'Maharashtra', petType: 'dog', partner: 'PawsIndia' };
   function loadLead() {
     try { var s = JSON.parse(sessionStorage.getItem(KEY)); if (s && s.first) return s; } catch (e) {}
     var l = {}; for (var k in DEMO_LEAD) l[k] = DEMO_LEAD[k]; return l;
@@ -81,7 +82,7 @@
   function mountFinder(el) {
     var compact = el.hasAttribute('data-compact');
     var st = { q: '', city: '', all: false };
-    var limit = function () { return compact ? 3 : (window.innerWidth >= 900 ? 6 : 4); };
+    var limit = function () { return compact ? 3 : el.closest('.sheet') ? 8 : (window.innerWidth >= 900 ? 6 : 4); };
     el.innerHTML = '<div class="finder__top"><label class="finder__search">' + ic('search') +
       '<input type="text" inputmode="search" autocomplete="off" placeholder="Pincode, city or area" aria-label="Search cashless hospitals by pincode, city or area">' +
       '<button type="button" class="finder__clear" aria-label="Clear search">' + ic('x') + '</button></label>' +
@@ -128,7 +129,7 @@
     var indicativeDay = Math.round(PLAN.indicative / DAYS);
     var v = {
       first: lead.first, name: lead.first + ' ' + lead.last, pet: lead.petType, pets: lead.petType + 's', city: city, pincode: lead.pincode, partner: lead.partner || 'PawsIndia',
-      petAge: petAgeLabel(lead.petAge), ownerAge: ownerAge(lead.dob), mobile: '+91 ' + lead.mobile,
+      ownerAge: lead.age, mobile: '+91 ' + lead.mobile, Pet: lead.petType === 'cat' ? 'Cat' : 'Dog',
       hCount: H.length, hCities: CITIES.length, nearCount: n.length,
       nearLine: n.length ? n.length + ' cashless vet hospital' + (n.length > 1 ? 's are' : ' is') + ' near you' : H.length + ' cashless vet hospitals across ' + CITIES.length + ' cities',
       nearShort: n.length ? n.length + ' near ' + lead.pincode : H.length + ' across India',
@@ -146,6 +147,10 @@
       el.innerHTML = n.length ? ic('building-hospital') + '<span><b>' + esc(n[0].n) + '</b> is your nearest cashless hospital. ' + (n.length > 1 ? (n.length - 1) + ' more near ' + esc(lead.pincode) + '.' : '') + '</span>'
         : ic('receipt-rupee') + '<span>No cashless hospital near ' + esc(lead.pincode) + ' yet. Use any vet and <b>claim online</b>.</span>';
     });
+    $$('[data-near-list]').forEach(function (el) {
+      var rows = n.length ? n : H.filter(function (h) { return h.c === 'Mumbai'; });
+      el.innerHTML = rows.slice(0, +el.getAttribute('data-near-list') || 3).map(hcard).join('');
+    });
     $$('[data-finder]').forEach(function (el) { if (el._redraw) el._redraw(); });
     icons();
   }
@@ -160,14 +165,13 @@
       '<div class="fgrid">' +
       '<div class="field" data-f="first"><label for="f_first">First name</label><input class="inp" id="f_first" autocomplete="given-name" maxlength="40"><small></small></div>' +
       '<div class="field" data-f="last"><label for="f_last">Last name</label><input class="inp" id="f_last" autocomplete="family-name" maxlength="40"><small></small></div>' +
-      '<div class="field" data-f="dob"><label for="f_dob">Your date of birth</label><input class="inp" id="f_dob" type="date" autocomplete="bday"><small>The premium depends on your age</small></div>' +
-      '<div class="field" data-f="mobile"><label for="f_mobile">Mobile number</label><div class="inp"><span class="pre">+91</span><input id="f_mobile" inputmode="numeric" autocomplete="tel-national" maxlength="10"></div><small></small></div>' +
-      '<div class="field" data-f="pincode"><label for="f_pincode">Pincode</label><input class="inp" id="f_pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6"><small></small></div>' +
-      '<div class="field" data-f="city"><label for="f_city">City</label><input class="inp" id="f_city" autocomplete="address-level2" maxlength="40"><small></small></div>' +
-      '<div class="field field--full"><span class="lbl">Your pet is a</span><div class="pick"><button type="button" data-pet="dog">' + ic('dog') + 'Dog</button><button type="button" data-pet="cat">' + ic('cat') + 'Cat</button></div></div>' +
-      '<div class="field field--full" data-f="petAge"><label for="f_petAge">Pet’s age</label><select class="inp" id="f_petAge">' + PET_AGES.map(function (a) { return '<option value="' + a[0] + '">' + a[1] + '</option>'; }).join('') + '</select><small>Any age above 3 months is covered</small></div>' +
+      '<div class="field field--full" data-f="pincode"><label for="f_pincode">Pincode</label><input class="inp" id="f_pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6" placeholder="Enter 6-digit pincode"><small></small></div>' +
+      '<div class="field field--age" data-f="age"><label for="f_age">Your age</label><input class="inp" id="f_age" inputmode="numeric" maxlength="2" placeholder="Age"><small></small></div>' +
+      '<div class="field" data-f="city"><label for="f_city">City</label><input class="inp" id="f_city" autocomplete="address-level2" maxlength="40" placeholder="Enter your city"><small></small></div>' +
+      '<div class="field field--full" data-f="mobile"><label for="f_mobile">Mobile number</label><div class="inp"><span class="pre">+91</span><input id="f_mobile" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile number"></div><small></small></div>' +
+      '<div class="field field--full"><span class="lbl">Is your pet a cat or dog?</span><div class="pick"><button type="button" data-pet="cat">' + ic('cat') + 'Cat</button><button type="button" data-pet="dog">' + ic('dog') + 'Dog</button></div></div>' +
       '</div>' +
-      '<label class="consent"><input type="checkbox" id="f_consent" checked><span>I agree to be contacted by call, SMS or WhatsApp about this request and accept the Privacy Policy.</span></label>' +
+      '<label class="consent"><input type="checkbox" id="f_consent"><span>I agree to be contacted by call, SMS or WhatsApp about this request and accept the Privacy Policy.</span></label>' +
       '</div><div class="sheet__foot"><div class="formerr">' + ic('alert-triangle') + '<span></span></div>' +
       '<button type="submit" class="btn btn--lg btn--block"><span data-sheet-cta>See my price</span>' + ic('arrow-right') + '</button>' +
       '<div class="lockline">' + ic('lock') + 'No payment on the next screen</div></div></form>';
@@ -176,11 +180,12 @@
     var pet = lead.petType;
     function setPet(p) { pet = p; $$('[data-pet]', sheet).forEach(function (b) { b.classList.toggle('on', b.getAttribute('data-pet') === p); }); }
     sheet._load = function () {
-      ['first', 'last', 'dob', 'mobile', 'pincode', 'city', 'petAge'].forEach(function (k) { f(k).value = lead[k] || ''; });
+      ['first', 'last', 'age', 'mobile', 'pincode', 'city'].forEach(function (k) { f(k).value = lead[k] || ''; });
       setPet(lead.petType); $$('.field.err', sheet).forEach(function (x) { x.classList.remove('err'); }); $('.formerr', sheet).classList.remove('on');
     };
     $$('[data-pet]', sheet).forEach(function (b) { b.addEventListener('click', function () { setPet(b.getAttribute('data-pet')); }); });
     f('mobile').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 10); });
+    f('age').addEventListener('input', function () { this.value = this.value.replace(/\D/g, '').slice(0, 2); });
     f('pincode').addEventListener('input', function () {
       this.value = this.value.replace(/\D/g, '').slice(0, 6);
       if (this.value.length === 6) { var c = cityOfPin(this.value); if (c) f('city').value = c; }
@@ -192,11 +197,11 @@
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && sheet.classList.contains('on')) close(); });
     $('form', sheet).addEventListener('submit', function (e) {
       e.preventDefault();
-      var v = { first: f('first').value.trim(), last: f('last').value.trim(), dob: f('dob').value, mobile: f('mobile').value, pincode: f('pincode').value, city: f('city').value.trim(), petAge: f('petAge').value };
-      var age = ownerAge(v.dob), nameRe = /^[A-Za-z][A-Za-z .'-]{0,39}$/;
+      var v = { first: f('first').value.trim(), last: f('last').value.trim(), age: f('age').value, mobile: f('mobile').value, pincode: f('pincode').value, city: f('city').value.trim() };
+      var age = v.age ? +v.age : null, nameRe = /^[A-Za-z][A-Za-z .'-]{0,39}$/;
       var errs = {
         first: nameRe.test(v.first) ? '' : 'Enter your first name', last: nameRe.test(v.last) ? '' : 'Enter your last name',
-        dob: age == null ? 'Enter your date of birth' : age < 18 ? 'You must be 18 or older' : age > 80 ? 'Proposer must be 80 or younger' : '',
+        age: age == null ? 'Enter your age' : age < 18 ? 'You must be 18 or older' : age > 80 ? 'Proposer must be 80 or younger' : '',
         mobile: /^[6-9]\d{9}$/.test(v.mobile) ? '' : 'Enter a 10-digit mobile number', pincode: /^[1-9]\d{5}$/.test(v.pincode) ? '' : 'Enter a 6-digit pincode', city: v.city ? '' : 'Enter your city'
       };
       var first = null;
@@ -206,7 +211,7 @@
         box.classList.toggle('err', !!errs[k]); sm.textContent = errs[k] || sm.getAttribute('data-h');
         if (errs[k] && !first) first = k;
       });
-      var fe = $('.formerr', sheet), msg = first ? 'Please check the highlighted details' : !f('consent').checked ? 'Please tick the box to continue' : '';
+      var fe = $('.formerr', sheet), msg = first ? 'Please check the highlighted details' : !f('consent').checked ? 'Please tick the consent box to continue' : '';
       fe.classList.toggle('on', !!msg); $('span', fe).textContent = msg;
       if (msg) { if (first) f(first).focus(); return; }
       for (var k in v) lead[k] = v[k];
@@ -227,12 +232,31 @@
     sheet.classList.add('on'); document.body.style.overflow = 'hidden';
   }
 
+  /* ---------------- cashless hospitals pop-up ---------------- */
+  var hsheet;
+  function openFinder() {
+    if (!hsheet) {
+      hsheet = document.createElement('div'); hsheet.className = 'sheet-bg';
+      hsheet.innerHTML = '<div class="sheet sheet--tall" role="dialog" aria-modal="true" aria-labelledby="hsT"><div class="sheet__grab"></div>' +
+        '<div class="sheet__head"><div><h2 id="hsT">Cashless vet hospitals</h2><p>' + H.length + ' hospitals in ' + CITIES.length + ' cities. Search by pincode, city or area.</p></div><button type="button" class="sheet__x" aria-label="Close">' + ic('x') + '</button></div>' +
+        '<div class="sheet__body sheet__body--flush"><div class="finder finder--flat" data-finder></div></div></div>';
+      document.body.appendChild(hsheet);
+      var close = function () { hsheet.classList.remove('on'); document.body.style.overflow = ''; };
+      $('.sheet__x', hsheet).addEventListener('click', close);
+      hsheet.addEventListener('click', function (e) { if (e.target === hsheet) close(); });
+      document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && hsheet.classList.contains('on')) close(); });
+      mountFinder($('[data-finder]', hsheet));
+    }
+    hsheet.classList.add('on'); document.body.style.overflow = 'hidden'; icons(hsheet);
+  }
+
   /* ---------------- page wiring ---------------- */
   function init() {
     var variant = document.body.getAttribute('data-variant') || '';
     $$('[data-finder]').forEach(mountFinder);
     fill();
     document.addEventListener('click', function (e) {
+      if (e.target.closest('[data-finder-open]')) { e.preventDefault(); openFinder(); return; }
       var b = e.target.closest('[data-buy]'); if (!b) return;
       e.preventDefault();
       if (b.getAttribute('data-buy') === 'edit') openSheet({ cta: 'Update my price', title: 'Edit your details' });
@@ -263,6 +287,6 @@
     window.addEventListener('scroll', onScroll, { passive: true }); onScroll();
     icons();
   }
-  window.Pet = { lead: function () { return lead; }, price: price, near: near, fill: fill, openSheet: openSheet, icons: icons, inr: inr };
+  window.Pet = { lead: function () { return lead; }, save: function () { saveLead(lead); }, price: price, near: near, fill: fill, openSheet: openSheet, openFinder: openFinder, icons: icons, inr: inr, esc: esc, ic: ic, cityOfPin: cityOfPin, DAYS: DAYS };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();

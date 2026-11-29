@@ -1,7 +1,7 @@
 /* symbo.si only: not part of the landing page source (pet.css / pet.js stay as designed).
    1. On a.html and b.html, a slim bar at the very top of the page switches between Variation 1 and 2.
       It sits in the page flow above the sticky header, so it scrolls away with the page.
-   2. On small screens the pages have their own bottom bar (Buy now bar, tab bar, the details sheet's button),
+   2. On small screens the pages have their own bottom bar (Buy now bar, tab bar, the Back / Continue bar, the details sheet's button),
       so the site's corner menu is asked to sit just above it (<body data-symbo-menu-bottom>).
    Load it as the first thing inside <body>. */
 (function () {
@@ -33,7 +33,7 @@
   }
 
   function lift() {
-    var tops = [], els = document.querySelectorAll('.buybar, .tabbar, .sheet-bg.on .sheet__foot');
+    var tops = [], els = document.querySelectorAll('.buybar, .tabbar, .actbar, .sheet-bg.on .sheet__foot');
     for (var i = 0; i < els.length; i++) {
       var r = els[i].getBoundingClientRect();
       if (r.width && r.left < 120 && r.top < innerHeight && r.bottom > innerHeight - 4) tops.push(r.top);

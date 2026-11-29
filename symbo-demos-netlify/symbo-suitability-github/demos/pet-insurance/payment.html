@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#ffffff">
+<title>Payment · Pet health insurance · PawsIndia</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="pet.css">
+</head>
+<body data-page="payment">
+<script src="variant-toggle.js"></script>
+
+<header class="apphdr">
+  <div class="apphdr__in">
+    <a class="apphdr__back" href="kyc.html" aria-label="Back to KYC"><i class="ic" data-i="chevron-left"></i></a>
+    <h1>Review and pay</h1>
+    <span class="brand only-d"><img src="assets/logo.png" alt="PawsIndia"></span>
+  </div>
+  <div class="prog"><div class="prog__bars"><i class="on"></i><i class="on"></i><i class="on"></i></div><div class="prog__label">KYC verified · Payment</div></div>
+</header>
+
+<main class="fwrap">
+  <div class="fhead">
+    <h2>One payment for 3 years</h2>
+    <p>Your policy is issued as soon as the payment goes through.</p>
+  </div>
+
+  <div class="fmain">
+    <section class="fsec" aria-labelledby="pp_sum">
+      <h3 id="pp_sum"><i class="ic" data-i="receipt-rupee"></i>Premium</h3>
+      <div class="mini-rows">
+        <div><span>Premium for 3 years</span><b data-s="sNet"></b></div>
+        <div data-if-waiver hidden><span>12-month existing-condition cover</span><b data-s="sWaiver"></b></div>
+        <div><span>Consumables Plus</span><b>Included</b></div>
+        <div><span>Third-party liability</span><b>Included</b></div>
+        <div><span>Long-term discount (8%)</span><b data-s="sDisc"></b></div>
+        <div><span>GST (18%)</span><b data-s="sGst"></b></div>
+        <div style="border-top:1px dashed #E4D8D2;padding-top:10px;font-size:16px"><span style="color:var(--ink);font-weight:900">You pay</span><b data-s="sTotal"></b></div>
+      </div>
+    </section>
+
+    <section class="fsec" aria-labelledby="pp_pol">
+      <h3 id="pp_pol"><i class="ic" data-i="shield-check"></i>Policy</h3>
+      <div class="mini-rows">
+        <div><span>Plan</span><b>Pet health plan · ₹5,00,000</b></div>
+        <div><span>Pet</span><b><span data-s="petNameCap">Bruno</span> · <span data-v="Pet">Dog</span></b></div>
+        <div><span>Policyholder</span><b data-v="name">Aarav Mehta</b></div>
+        <div><span>Policy period</span><b data-s="period"></b></div>
+        <div><span>Documents to</span><b data-s="email"></b></div>
+        <div><span>KYC</span><b style="color:var(--ok-ink)">Verified</b></div>
+      </div>
+      <a class="textlink" href="proposal.html"><i class="ic" data-i="pencil"></i>Edit details</a>
+    </section>
+
+    <section class="fsec" aria-labelledby="pp_pay">
+      <h3 id="pp_pay"><i class="ic" data-i="credit-card"></i>Pay with</h3>
+      <div class="paylist" role="radiogroup" aria-labelledby="pp_pay">
+        <label class="payopt"><input type="radio" name="pm" value="upi" checked><i class="ic" data-i="qrcode"></i><div><b>UPI</b><span>Google Pay, PhonePe, Paytm or any UPI app</span></div></label>
+        <div class="paydetail" data-pd="upi"><div class="field" data-f="upi"><label for="upiId">UPI ID</label><input class="inp" id="upiId" value="aarav.mehta@okaxis" autocomplete="off"><small>You approve the payment in your UPI app.</small></div></div>
+        <label class="payopt"><input type="radio" name="pm" value="card"><i class="ic" data-i="credit-card"></i><div><b>Credit or debit card</b><span>Visa, Mastercard, RuPay</span></div></label>
+        <div class="paydetail" data-pd="card"><div class="hint">You enter your card details on the bank’s secure payment page.</div></div>
+        <label class="payopt"><input type="radio" name="pm" value="nb"><i class="ic" data-i="building-bank"></i><div><b>Net banking</b><span>All major banks</span></div></label>
+        <div class="paydetail" data-pd="nb"><div class="hint">You are taken to your bank’s site to approve the payment.</div></div>
+      </div>
+      <div class="demo"><i class="ic" data-i="info-circle"></i><span>Demo: no money moves. The payment is simulated.</span></div>
+    </section>
+
+    <div class="actbar">
+      <a class="btn btn--line" href="kyc.html">Back</a>
+      <button type="button" class="btn btn--lg" id="payGo" data-paybtn>Pay</button>
+    </div>
+    <div class="lockline"><i class="ic" data-i="lock"></i>Payments are secured by the payment gateway</div>
+  </div>
+
+  <aside class="fside">
+    <div class="sumcard">
+      <div class="sumcard__top"><small>You pay</small><b data-s="sTotal">₹11,379</b><span>About <span data-s="sDay">₹10</span> a day for 3 years</span></div>
+      <div class="rows mini-rows">
+        <div><span>Sum insured</span><b>₹5,00,000 a year</b></div>
+        <div><span>Cashless vets</span><b data-v="nearShort">5 near 400052</b></div>
+      </div>
+    </div>
+    <div class="nearbox" data-near-one></div>
+  </aside>
+</main>
+
+<div class="processing" id="processing" role="status" aria-live="polite"><div class="spin" aria-hidden="true"></div><b>Processing your payment</b><span>Please don’t close this page.</span></div>
+
+<script src="icons.js"></script>
+<script src="hospitals.js"></script>
+<script src="pet.js"></script>
+<script src="flow.js"></script>
+</body>
+</html>

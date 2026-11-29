@@ -26,14 +26,19 @@ The Credit Life journey and the first consumer-durables agent build stay reachab
 
 ### Pet insurance journey (`demos/pet-insurance/`)
 
-Landing v3. `index.html` sends the visitor to `a.html` (Variation 1, reasons first); `b.html` is Variation 2 (cashless
-vets first); both lead to `quote.html`. `pet.css`, `pet.js`, `icons.js`, `hospitals.js` and `assets/` are the landing
-page source as designed and are copied in unchanged. The only site-specific piece is `variant-toggle.js`, loaded as the
-first thing in `<body>` on the three pages: it adds the Variation 1 / Variation 2 bar above the header on `a.html` and
-`b.html`, and keeps the session menu clear of the pages' bottom bars on small screens. To update the landing page,
-copy the new files over and keep that one script tag (and the `noindex` meta) in each page.
+Version 4, landing to policy. `index.html` sends the visitor to `a.html` (Variation 1, reasons first); `b.html` is
+Variation 2 (cashless vets first). Both lead to `quote.html`, then `proposal.html` (proposer, nominee, pet, vaccination
+card, existing-condition check), `kyc.html` (Aadhaar OTP), `payment.html` and `thanks.html` (policy ID card).
+`pet.js` drives the landing pages and `flow.js` the steps after the quote. Nothing is sent anywhere: sample values are
+prefilled, the OTP and payment are simulated, and progress is kept in the browser's session storage.
 
-The earlier purchase flow (`checkout.html`, `support.js`, `icons-tabler.js`, `petins/`) is still in the folder but
+`variant-toggle.js` is the only site-specific piece. It is loaded first in `<body>` on every page: it adds the
+Variation 1 / Variation 2 bar above the header on `a.html` and `b.html`, and keeps the session menu clear of the
+pages' bottom bars on small screens. To update the journey, copy the new files over `a.html`, `b.html`, `quote.html`,
+`proposal.html`, `kyc.html`, `payment.html`, `thanks.html`, `pet.css`, `pet.js`, `flow.js` and `variant-toggle.js`;
+`icons.js`, `hospitals.js`, `assets/` and `index.html` stay unless they changed.
+
+The first purchase flow (`checkout.html`, `support.js`, `icons-tabler.js`, `petins/`) is still in the folder but
 nothing links to it. `netlify/functions/pet-api.js` loads `petins/engine.js` and `petins/config.js`, so remove the
 function and its `/api/*` redirect before deleting those.
 
