@@ -16,6 +16,7 @@ export const DEMOS = [
   { id: 'agentjourney', name: 'Agent journey', home: '/demos/agent-journey/', prefixes: ['/demos/agent-journey', '/api/journey'] },
   { id: 'motor', name: 'Motor agent journey', home: '/demos/motor/', prefixes: ['/demos/motor'] },
   { id: 'pet', name: 'Pet insurance journey', home: '/demos/pet-insurance/', prefixes: ['/demos/pet-insurance', '/api/health', '/api/premium', '/api/otp', '/api/payment'] },
+  { id: 'symboshop', name: 'SymboShop cross-sell', home: '/demos/symboshop/', prefixes: ['/demos/symboshop'] },
   { id: 'creditlife', name: 'Credit Life journey (earlier build)', home: '/demos/suitability-agent-journey/', prefixes: ['/demos/suitability-agent-journey'], hidden: true },
   { id: 'agent', name: 'Agent journey · consumer durables (earlier build)', home: '/demos/agent-suitaibility-demo/', prefixes: ['/demos/agent-suitaibility-demo', '/demos/agent-suitability-demo'], hidden: true }
 ];
