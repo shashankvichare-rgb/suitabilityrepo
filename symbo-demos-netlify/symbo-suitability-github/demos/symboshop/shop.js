@@ -4,19 +4,15 @@
   const PHONE = '1800 267 9990', TEL = 'tel:18002679990';
   const app = document.getElementById('app');
   const ORDER = ['car', 'health', 'fraud', 'topup', 'pa', 'bike', 'valuables', 'vector'];
-  const ART = {
-    health: ['linear-gradient(135deg,#d9f7ea,#b4ecd3)', '#006d41'], topup: ['linear-gradient(135deg,#e2f3ff,#c3dff4)', '#013a51'],
-    vector: ['linear-gradient(135deg,#fff3c4,#fde187)', '#715b00'], pa: ['linear-gradient(135deg,#ffe6de,#ffc8b6)', '#9c3417'],
-    car: ['linear-gradient(135deg,#e3edf2,#bdd3de)', '#013a51'], bike: ['linear-gradient(135deg,#e5f6ef,#c3e9d7)', '#004a2e'],
-    fraud: ['linear-gradient(135deg,#ece7ff,#d2c8ff)', '#3b2a99'], valuables: ['linear-gradient(135deg,#fdeede,#f6d2ae)', '#7a4210']
-  };
+  const T1 = ['linear-gradient(135deg,#e3f8ee,#c9f1dd)', '#006d41'], T2 = ['linear-gradient(135deg,#f1f2ee,#e1e4dd)', '#141414'], T3 = ['linear-gradient(135deg,#fff6d6,#ffeda9)', '#715b00'];
+  const ART = { health: T1, topup: T1, vector: T1, pa: T1, car: T2, bike: T2, fraud: T3, valuables: T3 };
   const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
   const coarse = matchMedia('(pointer:coarse)').matches;
 
   /* ── State ─────────────────────────────── */
   const LS = { get(k, d) { try { const v = localStorage.getItem('symboshop.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem('symboshop.' + k, JSON.stringify(v)); } catch (e) { } } };
   const SSn = { get(k, d) { try { const v = sessionStorage.getItem('symboshop.' + k); return v ? JSON.parse(v) : d; } catch (e) { return d; } }, set(k, v) { try { sessionStorage.setItem('symboshop.' + k, JSON.stringify(v)); } catch (e) { } } };
-  const S = { policies: LS.get('policies', []), email: LS.get('email', PROFILE.email), opts: SSn.get('opts', {}), co: SSn.get('co', null), sort: 'price', cmp: [], open: {}, cat: 'all', ui: {} };
+  const S = { kyc: LS.get('kyc', false), policies: LS.get('policies', []), email: LS.get('email', PROFILE.email), opts: SSn.get('opts', {}), co: SSn.get('co', null), sort: 'price', cmp: [], open: {}, cat: 'all', ui: {} };
   const save = () => { LS.set('policies', S.policies); LS.set('email', S.email); SSn.set('opts', S.opts); SSn.set('co', S.co); };
 
   /* ── Pricing helpers ───────────────────── */
@@ -58,7 +54,8 @@
     }
     const total = p.price(Object.assign({}, o, { eldest: myAge }), ins);
     const base = p.gst ? Math.round(total / (1 + p.gst)) : total; const gst = total - base;
-    return { total, base, gst, lines: [['Premium', base], p.gst ? ['GST (18%)', gst] : ['GST', 'Nil · exempt']], na: [] };
+    const vas = p.group ? Math.round(base * .2) : 0;
+    return { total, base, gst, lines: (p.group ? [['Insurance premium', base - vas], ['Value-added services', vas]] : [['Premium', base]]).concat([p.gst ? ['GST (18%)', gst] : ['GST', 'Nil · exempt']]), na: [] };
   }
   /* Plans that include everything the customer picked rank first; a cheaper plan that drops an add-on never sits on top. */
   function quotes(pid) {
@@ -101,6 +98,7 @@
   if (S.co && (S.co.payState === 'wait' || S.co.payState === 'proc')) S.co.payState = null;
 
   /* ── Shell ─────────────────────────────── */
+  const X = window.SS;
   function logos(p, n) {
     const l = p.insurers.slice(0, n || 3).map(i => `<span class="lg"><img src="${INSURERS[i.id].logo}" alt="${esc(INSURERS[i.id].short)}"></span>`).join('');
     const more = p.insurers.length - (n || 3); return `<div class="logos">${l}${more > 0 ? `<span class="more">+${more}</span>` : ''}</div>`;
@@ -108,6 +106,9 @@
   const art = (pid, size) => `<i class="ph-duotone ph-${P[pid].icon}" style="color:${ART[pid][1]}${size ? ';font-size:' + size : ''}"></i>`;
   const callBtn = (cls, label, ctx) => `<button class="btn ${cls || 'btn-call'}" data-act="call" data-ctx="${esc(ctx || '')}"><i class="ph-bold ph-phone-call"></i><span>${label || 'Talk to an expert'}</span></button>`;
   const cbBtn = (cls, ctx) => `<button class="btn ${cls || 'btn-s'}" data-act="callback" data-ctx="${esc(ctx || '')}"><i class="ph-bold ph-clock-countdown"></i><span>Request a callback</span></button>`;
+  const quoteHref = pid => (P[pid].cat === 'vehicle' && X.MOTOR_URL) ? X.MOTOR_URL : '#/q/' + pid;
+  /* photo slot: shows the photo if the file exists, else the illustrated art */
+  const photo = (key, pid, cls) => `<div class="photo ${cls || ''} ${X.IMG[key] ? '' : 'noimg'}">${X.IMG[key] ? `<img src="${X.IMG[key]}" alt="" onerror="this.parentNode.classList.add('noimg');this.remove()">` : ''}${pid ? `<span class="fallback" style="background:${ART[pid][0]}">${art(pid)}</span>` : ''}</div>`;
 
   function header(active) {
     const n = S.policies.length;
@@ -123,74 +124,105 @@
   function footer() {
     return `<footer class="foot"><div class="bar"></div><div class="wrap"><div class="cols">
       <div><a class="brand" href="#/"><img src="/access/symbo-mark.png" alt=""><span>Symbo<b>Shop</b></span></a><p style="margin:12px 0 0;max-width:320px">Insurance from leading insurers, matched to what you already have. Bought in minutes, supported for the life of the policy.</p><p style="margin:14px 0 0;color:#fff;font-family:var(--fd);font-size:18px">${PHONE}</p><p style="margin:2px 0 0">support@symboinsurance.com</p></div>
-      <div><h5>Health & family</h5>${['health', 'topup', 'pa', 'vector'].map(id => `<a href="#/p/${id}">${P[id].name}</a>`).join('')}</div>
-      <div><h5>Vehicle</h5><a href="#/p/car">Car Insurance</a><a href="#/p/bike">Bike Insurance</a><h5 style="margin-top:18px">Money & devices</h5><a href="#/p/fraud">Digital Fraud Protection</a><a href="#/p/valuables">Valuables Protect</a></div>
+      <div><h5>Health</h5>${['health', 'topup', 'pa', 'vector'].map(id => `<a href="#/p/${id}">${P[id].name}</a>`).join('')}</div>
+      <div><h5>Vehicles</h5><a href="#/p/car">Car Insurance</a><a href="#/p/bike">Bike Insurance</a><h5 style="margin-top:18px">Money and devices</h5><a href="#/p/fraud">Digital Fraud Protection</a><a href="#/p/valuables">Valuables Protect</a></div>
       <div><h5>Help</h5><a href="#/account">My policies</a><a href="#/account">File a claim</a><a href="#" data-act="callback" data-ctx="Footer">Request a callback</a><a href="https://bimabharosa.irdai.gov.in" target="_blank" rel="noopener">Grievances: Bima Bharosa</a></div>
-    </div><div class="legal">Insurance is the subject matter of solicitation. Products are offered and underwritten by the insurers named on each plan; Symbo is the distribution and technology partner. Read the policy wording and the list of what is not covered before you buy. Premiums shown include applicable taxes unless stated. Your data is used only to quote, issue and service your policy, with your consent.</div></div></footer>
+    </div><div class="legal">${LEGAL}</div></div></footer>
     <button class="fab noprint" data-act="call" data-ctx="Floating button"><span class="ring"><i class="ph-fill ph-phone-call"></i></span><span class="lbl">Talk to an expert<small>${PHONE}</small></span></button>`;
   }
-  function page(active, body) { app.innerHTML = header(active) + `<main>${body}</main>` + footer(); }
+  const LEGAL = 'Insurance is the subject matter of solicitation. Products are offered and underwritten by the insurers named on each plan; Symbo is the distribution and technology partner. Read the policy wording and the list of what is not covered before you buy. Premiums shown include applicable taxes unless stated. Your data is used only to quote, issue and service your policy, with your consent.';
+  function tabbar(tab) {
+    const n = S.policies.length;
+    const t = (id, href, icon, label, extra) => `<a href="${href}" class="${tab === id ? 'on' : ''}" ${extra || ''}><i class="ph${tab === id ? '-fill' : ''} ph-${icon}"></i>${label}</a>`;
+    return `<nav class="tabbar noprint">${t('home', '#/', 'house', 'Home')}${t('explore', '#/c/all', 'squares-four', 'Covers')}<a href="${TEL}" data-act="call" data-ctx="Tab bar" class="mid"><span><i class="ph-fill ph-phone-call"></i></span>Expert</a>${t('pol', '#/account', 'shield-check', 'Policies' + (n ? `<em>${n}</em>` : ''))}${t('help', '#/help', 'lifebuoy', 'Help')}</nav>`;
+  }
+  function page(active, body, opt) {
+    opt = opt || {};
+    const h = location.hash.replace(/^#\/?/, '').split('/'); const r = h[0], a = h[1];
+    const title = r === 'p' && P[a] ? P[a].name : r === 'q' && P[a] ? P[a].short + (P[a].group ? ' plans' : ' quotes') : r === 'buy' ? 'Checkout' : '';
+    const tab = !r || r === 'recs' ? 'home' : r === 'c' ? 'explore' : r === 'account' || r === 'done' ? 'pol' : r === 'help' ? 'help' : '';
+    app.className = title ? 'has-mbar' : '';
+    document.body.classList.toggle('has-cta', !!(title && opt.cta));
+    document.body.classList.toggle('has-tabs', !title);
+    const mbar = title ? `<div class="mbar noprint"><button class="icon-btn" data-x="back" aria-label="Back"><i class="ph-bold ph-arrow-left"></i></button><b>${title}</b><button class="icon-btn" data-act="call" data-ctx="App bar · ${esc(title)}" aria-label="Call an expert"><i class="ph-fill ph-phone-call" style="color:var(--g-dark)"></i></button></div>` : '';
+    app.innerHTML = header(active) + mbar + `<main>${body}</main>` + footer() + (title ? (opt.cta || '') : tabbar(tab));
+  }
 
   /* ── Home ──────────────────────────────── */
   function recList(n, owned) {
     return ORDER.map(id => ({ id, f: fitFor(id, owned || S.policies) })).filter(x => x.f && x.f.score).sort((a, b) => b.f.score - a.f.score).slice(0, n);
   }
+  const daysTo = d => Math.round((new Date(d) - today) / DAY);
+  function tile(pid) {
+    const own = S.policies.find(x => x.product === pid);
+    const tag = own ? ['Active', ''] : pid === 'car' ? ['Due in ' + daysTo(PROFILE.car.expiry) + 'd', 'c'] : pid === 'health' ? ['Popular', 'y'] : pid === 'bike' ? ['Due in ' + daysTo(PROFILE.bike.expiry) + 'd', 'b'] : null;
+    return `<a class="tile" href="#/p/${pid}">${tag ? `<span class="tg chip ${tag[1]}">${tag[0]}</span>` : ''}<span class="ti" style="background:${ART[pid][0]}">${art(pid)}</span><span>${X.LABEL[pid]}</span><small>from ${rs(fromPrice(pid))}</small></a>`;
+  }
   function pcard(pid, badge) {
     const p = P[pid];
     return `<a class="pcard fade" href="#/p/${pid}"><div class="art" style="background:${ART[pid][0]}">${badge ? `<span class="badge chip w">${badge}</span>` : ''}${art(pid)}</div>
-      <div class="body"><h3>${p.name}</h3><p class="tl">${p.tagline}</p><ul>${p.highlights.slice(0, 3).map(h => `<li><i class="ph-fill ph-check-circle"></i>${h[1]}</li>`).join('')}</ul>
+      <div class="body"><h3>${p.name}</h3><p class="tl">${p.tagline}</p><ul>${p.highlights.slice(0, 3).map(h => `<li><i class="ph-duotone ph-${h[0]}"></i>${h[1]}</li>`).join('')}</ul>
       <div class="pf"><div class="from">From<b>${rs(fromPrice(pid))}<small>/${p.unit}</small></b></div>${logos(p, 3)}</div></div></a>`;
   }
-  function home() {
-    const recs = recList(4);
-    const hc = recList(3).map(r => `<a class="hc-item" href="#/p/${r.id}"><span class="ic" style="background:${ART[r.id][0]}">${art(r.id)}</span><span class="tx"><b>${P[r.id].name}</b><span>${r.f.why}</span></span><span class="pr">${rs(cheapest(r.id))}</span></a>`).join('');
-    page('', `
-    <section class="hero"><div class="wrap">
-      <div class="fade"><span class="eyebrow">Insurance for every need</span>
-        <h1>Cover that fits your life, <em>matched to what you already have.</em></h1>
-        <p class="sub">Compare plans from leading insurers for health, car, bike, fraud and your phone. We check what you already hold, so you only pay for what adds protection.</p>
-        <div class="hero-cta"><a class="btn btn-p btn-lg" href="#recs">See covers picked for you <i class="ph-bold ph-arrow-down"></i></a>${callBtn('btn-s btn-lg', 'Talk to an expert', 'Home hero')}</div>
-        <div class="trust"><div><b>7M+</b><span>policies issued a month</span></div><div><b>20+</b><span>insurer partners</span></div><div><b>30K+</b><span>claims handled a month</span></div></div>
-      </div>
-      <div class="hero-card fade" style="animation-delay:.1s"><div class="hc-top"><span class="av">${PROFILE.first[0]}${PROFILE.last[0]}</span><div><b>Picked for you, ${PROFILE.first}</b><span>Based on your account, vehicles and current cover</span></div></div>
-        <div class="hc-list">${hc}</div><div class="hc-foot"><i class="ph-fill ph-shield-check"></i>Nothing is added to your cart without your say-so.</div></div>
-    </div></section>
-
-    <section class="sec"><div class="wrap">
-      <div class="sec-h"><div><span class="eyebrow">Browse</span><h2>Insurance for every part of life</h2></div><a class="btn btn-s btn-sm" href="#/c/all">All covers <i class="ph-bold ph-arrow-right"></i></a></div>
-      <div class="grid g4">${CATS.map(c => `<a class="cat fade" href="#/c/${c.id}" style="background:${c.tint}"><span class="go"><i class="ph-bold ph-arrow-up-right"></i></span><i class="ph-duotone ph-${c.icon} ci" style="color:${c.ink}"></i><span class="cnt">${c.id === 'soon' ? SOON.length + ' launching' : ORDER.filter(id => P[id].cat === c.id).length + ' covers'}</span><h3>${c.name}</h3><p>${c.blurb}</p></a>`).join('')}</div>
-    </div></section>
-
-    <section class="sec sec-alt" id="recs"><div class="wrap">
-      <div class="sec-h"><div><span class="eyebrow">For you</span><h2>What would add the most protection</h2><p>Worked out from your account: your vehicles' renewal dates, your employer cover, your family and how you pay. Covers you already hold are left out.</p></div></div>
-      <div class="grid g2">${recs.map(r => `<div class="rec fade"><span class="ic" style="background:${ART[r.id][0]}">${art(r.id)}</span><div class="tx"><h4>${P[r.id].name}</h4><p>${r.f.why}</p><div class="row"><span class="pr">Your price from ${rs(cheapest(r.id))}/${P[r.id].unit}</span><a class="btn btn-p btn-sm" href="#/q/${r.id}">Compare quotes</a><a class="btn btn-ghost btn-sm" href="#/p/${r.id}">Details</a></div></div></div>`).join('')}</div>
-    </div></section>
-
-    <section class="sec"><div class="wrap">
-      <div class="sec-h"><div><span class="eyebrow">Popular</span><h2>Most bought on SymboShop</h2></div></div>
-      <div class="grid g4">${ORDER.map((id, i) => pcard(id, i === 0 ? 'Renewal due' : i === 1 ? 'Most chosen' : i === 2 ? 'Best value' : '')).join('')}</div>
-    </div></section>
-
-    <section class="sec" style="padding-top:0"><div class="wrap"><div class="expert">
-      <div><span class="eyebrow" style="color:var(--g-bright)">Free advice, no obligation</span><h3>Not sure what you need? Ask a Symbo expert.</h3><p>Licensed advisors who compare plans across insurers with you, explain what is not covered, and help with claims later. No sales targets on a single insurer.</p><span class="num">${PHONE}</span></div>
-      <div class="acts">${callBtn('btn-p btn-lg', 'Call now', 'Home band')}${cbBtn('btn-s btn-lg', 'Home band')}</div></div></div></section>
-
-    <section class="sec sec-alt"><div class="wrap">
-      <div class="sec-h"><div><span class="eyebrow">How it works</span><h2>From quote to policy in about 2 minutes</h2></div></div>
-      <div class="grid g4 how">${[['Pick a cover', 'Start from what we picked for you, or browse by need.'], ['Compare insurers', 'Same cover, side by side. Sorted by price, never by commission.'], ['Answer a few questions', 'Honest answers now mean your claim gets paid later.'], ['Pay and get your policy', 'Policy copy on screen and by email in seconds.']].map((s, i) => `<div class="st"><span class="n">${i + 1}</span><h4>${s[0]}</h4><p>${s[1]}</p></div>`).join('')}</div>
-    </div></section>
-
-    <section class="sec"><div class="wrap">
-      <div class="sec-h" style="justify-content:center;text-align:center"><div><span class="eyebrow">Our insurers</span><h2>Plans from leading insurers</h2></div></div>
-      <div class="istrip">${Object.keys(INSURERS).map(k => `<span class="lg"><img src="${INSURERS[k].logo}" alt="${esc(INSURERS[k].name)}"></span>`).join('')}</div>
-    </div></section>
-
-    <section class="sec sec-alt"><div class="wrap" style="max-width:860px">
-      <div class="sec-h"><div><span class="eyebrow">Questions</span><h2>Before you buy</h2></div></div>
-      ${faq([['Who issues my policy?', 'The insurer you choose. Your policy, its terms and its claims sit with them. We help you choose, buy and claim, and stay your point of contact.'], ['Why do you ask about cover I already have?', 'So we do not sell you the same protection twice. If your health plan already pays for dengue, we will not push a separate dengue plan.'], ['Can I cancel?', 'Health and accident policies have a 30-day free-look period: cancel for a refund, less a small charge for the days covered. Motor and other covers refund the unused part as per the policy wording.'], ['How do claims work?', 'Call ' + PHONE + ' or the insurer. Each product page explains the steps and the documents needed.'], ['Is my data safe?', 'We use your details only to quote, issue and service your policy, and share them only with the insurer you choose, with your consent.']])}
-    </div></section>`);
+  const facts = key => `<div class="rail c${Math.min(4, X.FACTS[key].length)}">${X.FACTS[key].map(f => `<div class="fact"><b>${f[0]}</b><p>${f[1]}</p><span class="src">${f[2]}</span></div>`).join('')}</div>`;
+  function testis(pid) {
+    const l = pid ? X.TESTI.filter(t => t.p === pid).concat(X.TESTI.filter(t => t.p !== pid && P[t.p].cat === P[pid].cat)).slice(0, 3) : X.TESTI.slice(0, 6);
+    return `<div class="rail c3">${l.map(t => `<div class="testi"><div class="stars">${'<i class="ph-fill ph-star"></i>'.repeat(5)}</div><p>“${t.t}”</p><div class="who2"><span class="av">${t.n[0]}</span><div><b>${t.n}</b><span>${t.c} · ${P[t.p].name}</span></div></div></div>`).join('')}</div>`;
   }
   function faq(items) { return `<div class="faq">${items.map(f => `<details><summary>${f[0]}<i class="ph-bold ph-plus"></i></summary><p>${f[1]}</p></details>`).join('')}</div>`; }
+  function attention() {
+    const a = []; const own = k => S.policies.some(x => x.product === k); const pr = PROFILE;
+    if (!own('car')) a.push(['car', 'c', pr.car.model + ' policy ends in ' + daysTo(pr.car.expiry) + ' days', 'Renew now and keep your ' + pr.car.ncb + '% bonus', 'Renew', quoteHref('car')]);
+    if (!own('health')) a.push(['health', 'y', 'Your family shares ' + inr(pr.employerCover) + ' of cover', 'It ends if you change jobs', 'See plans', '#/p/health']);
+    if (!own('valuables')) a.push(['valuables', 'b', (180 - Math.round((today - pr.phone.bought) / DAY)) + ' days left to insure your phone', 'Phones can be covered for 180 days after purchase', 'Cover it', '#/p/valuables']);
+    if (!own('bike')) a.push(['bike', 'b', pr.bike.model + ' policy ends in ' + daysTo(pr.bike.expiry) + ' days', 'Renew in 2 minutes', 'Renew', quoteHref('bike')]);
+    return a.length ? `<div class="rail sm c${Math.min(4, a.length)}">${a.map(x => `<a class="act" href="${x[5]}"><span class="ic" style="background:${ART[x[0]][0]}">${art(x[0])}</span><span class="tx"><b>${x[2]}</b><span>${x[3]}</span></span><span class="chip ${x[1]}">${x[4]}</span></a>`).join('')}</div>` : '';
+  }
+  function shot(key, pid, cls) {
+    const src = X.IMG[key]; const fl = X.FLOAT[key] || [];
+    return `<div class="shot ${cls || ''} ${src ? '' : 'noimg'}">${src ? `<img src="${src}" alt="">` : `<span class="fb">${pid ? art(pid) : ''}</span>`}${fl.map((f, i) => `<span class="fl f${i}"><i class="ph-fill ph-${f[0]}"></i>${f[1]}</span>`).join('')}</div>`;
+  }
+  function expertBand(h, sub, ctx, first) {
+    return `<div class="expert"><img class="xp" src="${X.IMG.expert}" alt=""><div><h3>${h}</h3><p>${sub}</p><span class="num">${PHONE}</span></div><div class="acts">${first || ''}${callBtn(first ? 'btn-s btn-lg' : 'btn-p btn-lg', 'Call now', ctx)}${first ? '' : cbBtn('btn-s btn-lg', ctx)}</div></div>`;
+  }
+  function home() {
+    const recs = recList(4); const att = attention();
+    page('', `
+    <section class="dhero"><div class="wrap">
+      <div><span class="hi">Hi ${PROFILE.first} <i class="ph-fill ph-hand-waving" style="color:#fdd340"></i></span>
+        <h1>Cover for what <em>you can't replace.</em></h1>
+        <p class="sub">Leading insurers, side by side. You only pay for what adds protection.</p>
+        <div class="hero-cta"><a class="btn btn-p btn-lg" href="#recs">See covers picked for you</a>${callBtn('btn-s btn-lg', 'Talk to an expert', 'Home hero')}</div>
+        <div class="trust2"><span><i class="ph-fill ph-seal-check"></i><b>7M+</b> policies a month</span><span><i class="ph-fill ph-buildings"></i><b>20+</b> insurers</span><span><i class="ph-fill ph-lifebuoy"></i><b>30K+</b> claims a month</span></div>
+      </div>${shot('home')}
+    </div><div class="gbar"></div></section>
+
+    <section class="sec tight"><div class="wrap">
+      <div class="sec-h sm"><h2>What do you want to protect?</h2><a class="more" href="#/c/all">All covers <i class="ph-bold ph-arrow-right"></i></a></div>
+      <div class="groups">${X.GROUPS.map(g => `<div class="grp"><span class="gl">${g[0]}</span><div class="tiles">${g[1].map(tile).join('')}</div></div>`).join('')}</div>
+      <div class="soonrow">${SOON.map(s => `<button data-act="notify" data-name="${esc(s.name)}"><i class="ph-duotone ph-${s.icon}"></i>${s.name}<span class="chip y">Soon</span></button>`).join('')}</div>
+    </div></section>
+
+    ${att ? `<section class="sec tight"><div class="wrap"><div class="sec-h sm"><h2>Needs your attention</h2></div>${att}</div></section>` : ''}
+
+    <section class="sec sec-alt" id="recs"><div class="wrap">
+      <div class="sec-h sm"><h2>Picked for you</h2><button class="ibtn" data-x="whyrec" aria-label="How we pick"><i class="ph-bold ph-info"></i></button></div>
+      <div class="rail c2">${recs.map(r => `<div class="rec"><span class="ic" style="background:${ART[r.id][0]}">${art(r.id)}</span><div class="tx"><h4>${P[r.id].name}</h4><p>${r.f.why}</p><div class="row"><span class="pr">${rs(cheapest(r.id))}/${P[r.id].unit}</span><a class="btn btn-p btn-sm" href="${quoteHref(r.id)}">${P[r.id].group ? 'See plans' : 'Compare quotes'}</a><a class="btn btn-ghost btn-sm" href="#/p/${r.id}">Details</a></div></div></div>`).join('')}</div>
+    </div></section>
+
+    <section class="sec"><div class="wrap"><div class="sec-h sm"><h2>Why it matters</h2></div>${facts('home')}</div></section>
+    <section class="sec sec-alt"><div class="wrap"><div class="sec-h sm"><h2>When it mattered</h2></div>${testis()}</div></section>
+    <section class="sec"><div class="wrap">${expertBand('Not sure what you need?', 'A licensed advisor compares plans with you. Free, no obligation.', 'Home band')}</div></section>
+    <section class="sec" style="padding-top:0"><div class="wrap" style="max-width:860px"><div class="sec-h sm"><h2>Before you buy</h2></div>${faq(HOMEFAQ)}<p class="legal-m">${LEGAL}</p></div></section>`);
+  }
+  const HOMEFAQ = [['Who issues my policy?', 'The insurer you choose. Your policy, its terms and its claims sit with them. We help you choose, buy and claim, and stay your point of contact.'], ['Why do you ask about cover I already have?', 'So we do not sell you the same protection twice. If your health plan already pays for dengue, we will not push a separate dengue plan.'], ['Can I cancel?', 'Health and accident policies have a 30-day free-look period: cancel for a refund, less a small charge for the days covered. Motor and other covers refund the unused part as per the policy wording.'], ['How do claims work?', 'Call ' + PHONE + ' or the insurer. Each cover\'s page explains the steps and the documents needed.'], ['Is my data safe?', 'We use your details only to quote, issue and service your policy, and share them only with the insurer you choose, with your consent.']];
+
+  function help() {
+    page('', `<div class="wrap" style="max-width:860px"><div class="phead"><h1>Help</h1><p>Talk to a person, start a claim, or find an answer.</p></div>
+      <div class="expert" style="margin-bottom:20px"><div><h3>Talk to a Symbo expert</h3><p>Mon to Sat, 9 AM to 6 PM. Claims intimation 24x7.</p><span class="num">${PHONE}</span></div><div class="acts">${callBtn('btn-p btn-lg', 'Call now', 'Help')}${cbBtn('btn-s btn-lg', 'Help')}</div></div>
+      <div class="cgrid" style="margin-bottom:24px">${[['lifebuoy', 'Start a claim', '#/account'], ['arrows-clockwise', 'Renew a policy', '#/account'], ['file-text', 'Get my policy copy', '#/account'], ['envelope-simple', 'support@symboinsurance.com', 'mailto:support@symboinsurance.com']].map(x => `<a class="cg" href="${x[2]}"><i class="ph-duotone ph-${x[0]}"></i><span>${x[1]}</span></a>`).join('')}</div>
+      ${faq(HOMEFAQ)}</div>`);
+  }
 
   /* ── Category ──────────────────────────── */
   function category(cat) {
@@ -198,48 +230,87 @@
     const ids = cat === 'all' || !c ? ORDER : ORDER.filter(id => P[id].cat === cat);
     const soon = cat === 'soon' || cat === 'all';
     page(cat, `<div class="wrap"><div class="crumb"><a href="#/">Home</a><i class="ph-bold ph-caret-right"></i><span>${c ? c.name : 'All covers'}</span></div>
-      <div class="phead"><span class="eyebrow">${c ? 'Category' : 'Shop'}</span><h1>${c ? c.name : 'All covers'}</h1><p>${c ? c.blurb + '. Quotes from several insurers, side by side.' : 'Every cover on SymboShop, with quotes from several insurers for each.'}</p></div>
+      <div class="phead"><h1>${c ? c.name : 'All covers'}</h1><p>${c ? c.blurb + '. Quotes from several insurers, side by side.' : 'Every cover on SymboShop, with quotes from several insurers for each.'}</p></div>
       <div class="filters">${[['all', 'All']].concat(CATS.map(x => [x.id, x.name])).map(f => `<a href="#/c/${f[0]}" class="${(cat || 'all') === f[0] ? 'on' : ''}">${f[1]}</a>`).join('')}</div>
-      ${cat !== 'soon' ? `<div class="grid g4">${ids.map(id => { const f = fitFor(id, S.policies); const own = S.policies.find(x => x.product === id); return pcard(id, own ? 'You have this' : f && f.score >= 85 ? 'Picked for you' : ''); }).join('')}</div>` : ''}
-      ${soon ? `<h3 style="margin:${cat === 'soon' ? '0' : '40px'} 0 16px;font-size:20px">Coming soon</h3><div class="grid g4">${SOON.map(s => `<div class="pcard" style="opacity:.92"><div class="art" style="background:linear-gradient(135deg,#f6f3f2,#e8e3e1)"><span class="badge chip y">Coming soon</span><i class="ph-duotone ph-${s.icon}" style="color:#3c4a40"></i></div><div class="body"><h3>${s.name}</h3><p class="tl">${s.tagline}</p><div class="pf"><span class="tiny">We'll tell you when it launches</span><button class="btn btn-s btn-sm" data-act="notify" data-name="${esc(s.name)}"><i class="ph-bold ph-bell"></i>Notify me</button></div></div></div>`).join('')}</div>` : ''}
-      <div style="margin-top:40px"><div class="expert"><div><h3>Can't find what you need?</h3><p>Home, travel, term life and more are available through our experts.</p><span class="num">${PHONE}</span></div><div class="acts">${callBtn('btn-p', 'Call now', 'Category ' + cat)}${cbBtn('btn-s', 'Category ' + cat)}</div></div></div>
+      ${cat !== 'soon' ? `<div class="grid g4 plist2">${ids.map(id => { const f = fitFor(id, S.policies); const own = S.policies.find(x => x.product === id); return pcard(id, own ? 'You have this' : f && f.score >= 85 ? 'Picked for you' : ''); }).join('')}</div>` : ''}
+      ${soon ? `<h3 style="margin:${cat === 'soon' ? '0' : '32px'} 0 14px;font-size:20px">Coming soon</h3><div class="grid g4 plist2">${SOON.map(s => `<div class="pcard"><div class="art" style="background:linear-gradient(135deg,#f6f3f2,#e8e3e1)"><span class="badge chip y">Coming soon</span><i class="ph-duotone ph-${s.icon}" style="color:#3c4a40"></i></div><div class="body"><h3>${s.name}</h3><p class="tl">${s.tagline}</p><div class="pf"><span class="tiny">We'll tell you when it launches</span><button class="btn btn-s btn-sm" data-act="notify" data-name="${esc(s.name)}"><i class="ph-bold ph-bell"></i>Notify me</button></div></div></div>`).join('')}</div>` : ''}
+      <div style="margin:32px 0"><div class="expert"><div><h3>Can't find what you need?</h3><p>Home, travel, term life and more are available through our experts.</p><span class="num">${PHONE}</span></div><div class="acts">${callBtn('btn-p', 'Call now', 'Category ' + cat)}${cbBtn('btn-s', 'Category ' + cat)}</div></div></div>
     </div>`);
   }
 
-  /* ── Product page ──────────────────────── */
+  /* ── Explainers ────────────────────────── */
+  const L = n => n >= 100000 ? '₹' + (n / 100000).toFixed(n % 100000 ? 1 : 0) + ' lakh' : rs(n);
+  function tuBars(bill) {
+    const ded = 300000, si = 2000000; const base = Math.min(bill, ded), top = Math.min(Math.max(bill - ded, 0), si), you = Math.max(bill - ded - si, 0);
+    const w = v => bill ? (v / bill * 100) : 0;
+    return `<div class="bar3">${base ? `<div style="width:${w(base)}%;background:#141414">${w(base) > 14 ? 'Base' : ''}</div>` : ''}${top ? `<div style="width:${w(top)}%;background:#00c98f">${w(top) > 14 ? 'Top-up' : ''}</div>` : ''}${you ? `<div style="width:${w(you)}%;background:#ff7c7c">You</div>` : ''}</div>
+      <div class="legend"><span><i style="background:#141414"></i>Employer cover pays <b>${L(base)}</b></span><span><i style="background:#00c98f"></i>Super top-up pays <b>${L(top)}</b></span><span><i style="background:#ff7c7c"></i>You pay <b>${L(you)}</b></span></div>`;
+  }
+  function explainer(pid) {
+    const wrap = (eyebrow, h, body) => `<div class="explain"><span class="eyebrow">${eyebrow}</span><h3>${h}</h3>${body}</div>`;
+    if (pid === 'topup') return wrap('See it work', 'How a super top-up is calculated', `<p class="ex-p">Move the slider to a year's total hospital bills. Your employer cover of ₹3 lakh pays first. The super top-up pays everything above that, up to ₹20 lakh.</p>
+      <div class="rng-v" style="margin-top:14px"><span>Hospital bills this year</span><b id="tuv">₹8 lakh</b></div><input class="rng" type="range" min="0" max="2500000" step="50000" value="800000" data-xon="tu"><div id="tub">${tuBars(800000)}</div>
+      <div class="ex-eg"><b>Why "super"?</b> It adds up every bill in the year. Two stays of ₹2 lakh and ₹4 lakh make ₹6 lakh: your base pays ₹3 lakh and the super top-up pays ₹3 lakh. A plain top-up looks at one bill at a time, so it would pay only ₹1 lakh.</div>`);
+    if (pid === 'health') return wrap('See it work', 'One cover, shared by the family', `<p class="ex-p">A floater is a single pool that any member can draw from. If one claim uses it up, the plan refills it for the next illness.</p>
+      <div class="pool"><div class="pool-b"><span>₹10 lakh</span><small>family cover</small></div><i class="ph-bold ph-arrows-left-right"></i><div class="pool-m">${[['user', 'You'], ['user', 'Priya'], ['baby', 'Kiaan']].map(m => `<span><i class="ph-duotone ph-${m[0]}"></i>${m[1]}</span>`).join('')}</div></div>
+      <div class="ex-steps"><div><b>March</b>Priya's surgery costs ₹4 lakh. Plan pays. ₹6 lakh left.</div><div><b>August</b>Kiaan is admitted for dengue, ₹1 lakh. Plan pays. ₹5 lakh left.</div><div><b>Refill</b>If the pool runs out, restore tops it back up to ₹10 lakh for a different illness.</div></div>`);
+    if (pid === 'fraud') { const i = S.ui.ft || 0; const f = X.FRAUDS[i];
+      return wrap('Know the tricks', '6 frauds people fall for most', `<div class="ftabs">${X.FRAUDS.map((x, k) => `<button class="${k === i ? 'on' : ''}" data-x="ft" data-i="${k}"><i class="ph-duotone ph-${x[0]}"></i>${x[1]}</button>`).join('')}</div>
+      <div class="fcard"><div class="fi"><i class="ph-duotone ph-${f[0]}"></i></div><div><h4>${f[1]}</h4><p><b>How it happens.</b> ${f[2]}</p><p><b>How to spot it.</b> ${f[3]}</p><span class="chip"><i class="ph-fill ph-check-circle"></i>Covered by this plan</span></div></div>`); }
+    if (pid === 'pa') return wrap('See it work', 'What a ₹10 lakh accident plan pays', `<div class="pay-rows">${[['Accidental death', 100, '₹10 lakh to your nominee'], ['Permanent total disability', 100, '₹10 lakh to you'], ['Loss of one hand, foot or eye', 50, '₹5 lakh to you'], ['Off work while you recover', 12, '₹10,000 a week, up to 52 weeks']].map(r => `<div><span>${r[0]}</span><div class="pb"><i style="width:${r[1]}%"></i></div><b>${r[2]}</b></div>`).join('')}</div>
+      <div class="ex-eg"><b>Health insurance vs this.</b> Health insurance pays the hospital. This pays you or your family, to replace income, repay EMIs or pay school fees.</div>`);
+    if (pid === 'vector') return wrap('What it covers', '8 mosquito-borne illnesses, one payout', `<div class="cgrid c4">${['Dengue', 'Malaria', 'Chikungunya', 'Zika', 'Filariasis', 'Kala-azar', 'Japanese encephalitis', 'Yellow fever'].map(n => `<div class="cg"><i class="ph-duotone ph-bug-beetle"></i><span>${n}</span></div>`).join('')}</div>
+      <div class="ex-steps"><div><b>Diagnosed</b>A positive test and a hospital stay of 24 hours or more.</div><div><b>Upload</b>Test report and discharge summary. No bills needed.</div><div><b>Paid</b>The full payout you chose, ₹25,000 to ₹1 lakh, to your bank.</div></div>`);
+    if (pid === 'valuables') return wrap('Do the maths', 'One repair vs a year of cover', `<div class="vs"><div><span>Screen replacement on a ₹68,999 phone, about</span><b>₹13,800</b></div><i class="ph-bold ph-arrows-left-right"></i><div class="g"><span>Complete damage cover for a year</span><b>${rs(cheapest('valuables'))}</b><small>plus ₹500 per claim</small></div></div>
+      <div class="ex-steps"><div><b>Report</b>In 48 hours, on the app or by phone.</div><div><b>Pickup</b>A courier collects the phone from your door.</div><div><b>Back</b>Repaired at an authorised centre, usually in 7 working days.</div></div>`);
+    const v = veh(pid); const rows = [['Injury or damage you cause to others', 1, 1], ['Accident damage to your ' + pid, 0, 1], ['Theft', 0, 1], ['Fire, flood, storm', 0, 1], ['Owner-driver accident cover, ₹15 lakh', 1, 1]];
+    const yn = b => b ? '<i class="ph-fill ph-check-circle" style="color:var(--g)"></i>' : '<i class="ph-fill ph-x-circle" style="color:var(--coral)"></i>';
+    const dep = [[0, 5], [1, 20], [2, 30], [3, 40], [4, 50]]; const ageY = Math.floor(vAge(pid));
+    return wrap('Choose with eyes open', 'Third-party vs comprehensive', `<table class="cmpT"><tr><th></th><th>Third-party</th><th>Comprehensive</th></tr>${rows.map(r => `<tr><td>${r[0]}</td><td>${yn(r[1])}</td><td>${yn(r[2])}</td></tr>`).join('')}<tr><td>Price for your ${v.model}</td><td><b>${rs(quote(pid, P[pid].insurers[0].id, Object.assign({}, defaults(pid), { plan: 'tp' })).total)}</b></td><td><b>from ${rs(cheapest(pid))}</b></td></tr></table>
+      <h4 style="margin:22px 0 4px;font-size:16px">What your ${v.model} is insured for (IDV)</h4><p class="ex-p">IDV is what you get if it is stolen or written off. It falls each year on a fixed scale.</p>
+      <div class="depc">${dep.map(d => `<div class="${ageY === d[0] || (ageY > 4 && d[0] === 4) ? 'on' : ''}"><i style="height:${100 - d[1]}%"></i><b>${100 - d[1]}%</b><span>${d[0] === 0 ? 'New' : d[0] === 4 ? '4 yrs+' : d[0] + ' yr' + (d[0] > 1 ? 's' : '')}</span></div>`).join('')}</div><p class="tiny" style="margin-top:8px">Your ${v.model} is ${ageY} years old. IDV today: <b>${rs(idvFor(v))}</b>.</p>`);
+  }
+
+  /* ── Product landing page ──────────────── */
   function product(pid) {
     const p = P[pid]; if (!p) return home();
     const f = fitFor(pid, S.policies); const own = S.policies.find(x => x.product === pid);
     const health = S.policies.find(x => x.product === 'health');
-    let fitNote = '';
-    if (own) fitNote = `<div class="notice ok"><i class="ph-fill ph-check-circle"></i><div>You bought this on ${fmtDate(own.issued)} (${esc(own.policyNo)}). <a href="#/policy/${own.id}" style="font-weight:600;text-decoration:underline">View policy</a></div></div>`;
-    else if (pid === 'vector' && health) fitNote = `<div class="notice warn"><i class="ph-fill ph-warning"></i><div><b>You may not need this.</b> Your ${INSURERS[health.ins].short} health plan already pays for dengue and malaria hospital stays. Buy this only if you want an extra cash payout.</div></div>`;
-    else if (pid === 'vector') fitNote = `<div class="notice info"><i class="ph-fill ph-info"></i><div>If you have health insurance, it already pays for these illnesses in hospital. This plan adds a fixed cash payout.</div></div>`;
-    else if (pid === 'topup' && !health) fitNote = `<div class="notice info"><i class="ph-fill ph-info"></i><div><b>Works with your employer cover of ${inr(PROFILE.employerCover)}.</b> If you leave that job, you pay bills up to the deductible yourself until you add a base plan.</div></div>`;
-    else if (f) fitNote = `<div class="notice ok"><i class="ph-fill ph-user-focus"></i><div><b>Why this suits you:</b> ${f.why}</div></div>`;
-    const v = p.cat === 'vehicle' ? veh(pid) : null;
-    page(p.cat, `<div class="wrap"><div class="crumb"><a href="#/">Home</a><i class="ph-bold ph-caret-right"></i><a href="#/c/${p.cat}">${CATS.find(c => c.id === p.cat).name}</a><i class="ph-bold ph-caret-right"></i><span>${p.name}</span></div>
-      <div class="pp-hero fade" style="background:${ART[pid][0]};margin-top:16px">
-        <div><span class="eyebrow" style="color:${ART[pid][1]}">${CATS.find(c => c.id === p.cat).name}</span><h1 style="margin-top:8px">${p.name}</h1><p>${p.hero}</p>
-          <div class="meta"><span>From <b>${rs(fromPrice(pid))}/${p.unit}</b></span><span><b>${p.insurers.length}</b> insurers to compare</span>${v ? `<span>Your ${v.model}: <b>${v.reg}</b></span>` : ''}</div>
-          <div style="display:flex;gap:10px;margin-top:20px;flex-wrap:wrap"><a class="btn btn-p btn-lg" href="#/q/${pid}">Compare ${p.insurers.length} quotes <i class="ph-bold ph-arrow-right"></i></a>${callBtn('btn-s btn-lg', 'Ask an expert', p.name + ' page')}</div></div>
-        <div class="big">${art(pid, '170px')}</div></div>
-      <div class="pp-grid"><div>
-        ${fitNote ? `<div style="margin-bottom:18px">${fitNote}</div>` : ''}
-        <div class="panel"><h3><i class="ph-fill ph-sparkle"></i>Highlights</h3><div class="hl">${p.highlights.map(h => `<div><i class="ph-duotone ph-${h[0]}"></i>${h[1]}</div>`).join('')}</div></div>
-        <div class="panel"><h3><i class="ph-fill ph-list-checks"></i>What's covered and what's not</h3><div class="cov"><div class="ok"><h4>Covered</h4><ul>${p.covered.map(x => `<li><i class="ph-fill ph-check-circle"></i>${x}</li>`).join('')}</ul></div><div class="no"><h4>Not covered</h4><ul>${p.notCovered.map(x => `<li><i class="ph-fill ph-x-circle"></i>${x}</li>`).join('')}</ul></div></div></div>
-        <div class="panel"><h3><i class="ph-fill ph-hourglass-medium"></i>Waiting periods</h3><div class="wait">${p.waiting.map(w => `<div><b>${w[0]}</b><span>${w[1]}</span></div>`).join('')}</div></div>
-        <div class="panel"><h3><i class="ph-fill ph-clipboard-text"></i>How claims work</h3><div class="steps ${p.claim.length === 3 ? 'n3' : ''}">${p.claim.map((c, i) => `<div><span class="n">${i + 1}</span><b>${c[0]}</b>${c[1]}</div>`).join('')}</div>
-          <div class="notice info" style="margin-top:14px"><i class="ph-fill ph-headset"></i><div>Claims help for every SymboShop policy: <b>${PHONE}</b> or support@symboinsurance.com.</div></div></div>
-        <div class="panel"><h3><i class="ph-fill ph-buildings"></i>Insurers on this cover</h3><div class="istrip" style="justify-content:flex-start">${p.insurers.map(i => `<span class="lg"><img src="${INSURERS[i.id].logo}" alt="${esc(INSURERS[i.id].name)}"></span>`).join('')}</div></div>
-        <div class="panel"><h3><i class="ph-fill ph-question"></i>Questions people ask</h3>${faq(p.faqs)}</div>
-      </div>
-      <aside class="side"><div class="buybox"><div class="from">Starting from<b>${rs(fromPrice(pid))}<small> /${p.unit}</small></b></div><span class="tiny">${p.cat === 'vehicle' ? 'Third-party rate, before GST' : p.gst ? 'Includes 18% GST' : 'No GST on individual health cover'}</span><div class="notice ok" style="margin-top:12px"><i class="ph-fill ph-user-focus"></i><div>Your quote: <b>${rs(cheapest(pid))}</b> a year for ${esc(summaryKV(pid, defaults(pid), quote(pid, recIns(pid).id, defaults(pid)))[0][1])}</div></div>
-          <ul>${p.highlights.slice(0, 4).map(h => `<li><i class="ph-fill ph-check-circle"></i>${h[1]}</li>`).join('')}</ul>
-          <a class="btn btn-p btn-block btn-lg" href="#/q/${pid}">Compare quotes</a></div>
-        <div class="helpcard"><h4><i class="ph-fill ph-headset" style="color:var(--g-dark)"></i>Questions about this cover?</h4><p>An expert can check it against the cover you already have, in about 5 minutes.</p><div class="num"><i class="ph-fill ph-phone-call"></i>${PHONE}</div><div class="acts">${callBtn('btn-p btn-sm', 'Call now', p.name + ' side card')}${cbBtn('btn-s btn-sm', p.name + ' side card')}</div></div>
-      </aside></div></div>`);
+    const hd = X.HEAD[pid]; const href = quoteHref(pid); const g = p.group;
+    const ctaL = p.cat === 'vehicle' ? 'Get quotes' : g ? 'See plans' : 'Compare ' + p.insurers.length + ' quotes';
+    let fit = '';
+    if (own) fit = `<div class="notice ok"><i class="ph-fill ph-check-circle"></i><div>You have this (${esc(own.policyNo)}). <a href="#/policy/${own.id}" style="font-weight:600;text-decoration:underline">View</a></div></div>`;
+    else if (pid === 'vector' && health) fit = `<div class="notice warn"><i class="ph-fill ph-warning"></i><div><b>You may not need this.</b> Your health plan already pays for dengue and malaria hospital stays.</div></div>`;
+    else if (pid === 'topup' && !health) fit = `<div class="notice info"><i class="ph-fill ph-info"></i><div>Works with your employer cover of ${inr(PROFILE.employerCover)}. If you leave that job, add a base plan.</div></div>`;
+    else if (f) fit = `<div class="notice ok"><i class="ph-fill ph-user-focus"></i><div><b>For you:</b> ${f.why}</div></div>`;
+    const cta = `<div class="sticky-cta noprint"><div class="sp"><small>${own ? 'Active' : 'From'}</small><b>${rs(g ? fromPrice(pid) : cheapest(pid))}<span>/yr</span></b></div><a class="btn btn-p btn-lg" href="${href}" style="flex:1">${ctaL}</a></div>`;
+    const sec = (h, body, alt, right) => `<section class="pl-sec ${alt ? 'alt' : ''}"><div class="wrap">${h ? `<div class="sec-h sm"><h2>${h}</h2>${right || ''}</div>` : ''}${body}</div></section>`;
+    page(p.cat, `
+      <section class="dhero"><div class="wrap">
+        <div><span class="eyebrow">${p.name}</span>${g ? '<span class="chip pw">Powered by Symbo</span>' : ''}
+          <h1>${hd[0]}</h1><p class="sub">${hd[1]}</p>
+          <div class="pl-price"><div><small>${g ? 'Plans from' : 'Your price from'}</small><b>${rs(g ? fromPrice(pid) : cheapest(pid))}<span>/year</span></b></div><div class="div"></div><div><small>${g ? 'Includes' : 'Compare'}</small><b>${g ? p.vas.length : p.insurers.length}<span> ${g ? 'services' : 'insurers'}</span></b></div></div>
+          <div class="pl-cta"><a class="btn btn-p btn-lg" href="${href}">${ctaL} <i class="ph-bold ph-arrow-right"></i></a>${callBtn('btn-s btn-lg', 'Ask an expert', p.name + ' page')}</div>
+          ${g ? `<div class="insby">Insured by <img src="${INSURERS[p.insurers[0].id].logo}" alt="${esc(INSURERS[p.insurers[0].id].name)}"><button class="ibtn d" data-x="how" data-pid="${pid}" aria-label="How this plan works"><i class="ph-bold ph-info"></i></button></div>` : ''}</div>
+        ${shot(pid, pid)}
+      </div><div class="gbar"></div></section>
+      ${fit ? `<div class="wrap" style="margin-top:14px">${fit}</div>` : ''}
+      ${sec('Why you need it', facts(pid))}
+      ${sec('', explainer(pid), true)}
+      ${sec('What you get', `<div class="cgrid">${p.covered.slice(0, 6).map((x, i) => `<div class="cg"><i class="ph-duotone ph-${(X.CI[pid] || [])[i] || 'check-circle'}"></i><span>${x}</span></div>`).join('')}</div>
+        ${g ? `<div class="vas">${p.vas.map(v => `<div class="va"><i class="ph-duotone ph-${v[0]}"></i><div><b>${v[1]}</b><span>${v[2]}</span></div><em>Included</em></div>`).join('')}</div>` : ''}
+        <div class="lnks"><button class="lnk" data-x="notc" data-pid="${pid}"><i class="ph-bold ph-prohibit"></i>What's not covered</button><button class="lnk" data-x="claimi" data-pid="${pid}"><i class="ph-bold ph-lifebuoy"></i>How claims work</button>${g ? `<button class="lnk" data-x="how" data-pid="${pid}"><i class="ph-bold ph-info"></i>How this plan works</button>` : ''}</div>`)}
+      ${sec('When it mattered', testis(pid), true)}
+      ${sec('People also ask', `<div style="max-width:860px">${faq(p.faqs.slice(0, 3))}</div>`)}
+      <section class="pl-sec" style="padding-top:0"><div class="wrap">${expertBand('Still deciding?', 'An expert checks this against the cover you already have.', p.name + ' page end', `<a class="btn btn-p btn-lg" href="${href}">${ctaL}</a>`)}</div></section>`, { cta });
   }
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-x]'); if (!el) return; const k = el.dataset.x;
+    if (k === 'back') { if (history.length > 1) history.back(); else location.hash = '#/'; }
+    if (k === 'ft') { S.ui.ft = Number(el.dataset.i); render(true); }
+    if (k === 'qf') { S.ui.qf = !S.ui.qf; render(true); }
+  });
+  document.addEventListener('input', e => { if (e.target.dataset.xon === 'tu') { const v = Number(e.target.value); document.getElementById('tuv').textContent = L(v); document.getElementById('tub').innerHTML = tuBars(v); } });
 
   /* ── Quotes ────────────────────────────── */
   function seg(key, list, cur, fmt, dis) { return `<div class="seg">${list.map(v => `<button class="${v === cur ? 'on' : ''}" data-act="opt" data-k="${key}" data-v="${v}" ${dis && dis(v) ? 'disabled' : ''}>${fmt ? fmt(v) : v}</button>`).join('')}</div>`; }
@@ -267,7 +338,7 @@
       ${o.plan !== 'tp' ? `<div class="fld"><span class="lab">Add-ons</span><div class="mem">${p.addons.map(a => { const ok = !a.maxAge || vAge(pid) < a.maxAge; return `<label title="${esc(a.d)}" style="${ok ? '' : 'opacity:.55'}"><input type="checkbox" data-on="addon" data-id="${a.id}" ${(o.addons || []).includes(a.id) ? 'checked' : ''} ${ok ? '' : 'disabled'}>${a.name}<span>${ok ? '+' + rs(a.p) : 'Not for ' + Math.floor(vAge(pid)) + '-yr-old'}</span></label>`; }).join('')}</div></div>` : ''}
       <div class="fld"><span class="lab">Owner-driver accident cover (₹15 lakh)</span>${seg('paOut', ['in', 'out'], o.paOut ? 'out' : 'in', x => x === 'in' ? 'Include' : 'I have ₹15L+ cover')}${o.paOut ? `<span class="tiny" style="display:block;margin-top:6px">${ownsPA15() ? 'Your SymboShop accident policy counts.' : 'You will be asked to confirm your existing accident policy.'}</span>` : ''}</div>`;
     }
-    return `<div class="q-form"><h4>Your cover</h4>${f}<button class="btn btn-ghost btn-sm" data-act="reset" data-pid="${pid}" style="align-self:flex-start"><i class="ph-bold ph-arrow-counter-clockwise"></i>Reset</button></div>`;
+    return `<div class="q-form ${S.ui.qf ? '' : 'shut'}"><button class="qf-head" data-x="qf"><span><b>Your cover</b><small>${esc(summaryKV(pid, opts(pid), null).slice(0, 2).map(k => k[1]).join(' · '))}</small></span><span class="chip b">${S.ui.qf ? 'Done' : 'Edit'}</span></button><h4>Your cover</h4>${f}<button class="btn btn-ghost btn-sm" data-act="reset" data-pid="${pid}" style="align-self:flex-start"><i class="ph-bold ph-arrow-counter-clockwise"></i>Reset</button></div>`;
   }
   function qcard(pid, x, i) {
     const { ins, q, tag } = x; const I = INSURERS[ins.id]; const key = pid + ins.id; const open = S.open[key];
@@ -284,6 +355,7 @@
   function brk(q) { return `<table class="brk">${q.lines.map(l => `<tr class="${l[2] || ''}"><td>${l[0]}</td><td>${typeof l[1] === 'number' ? (l[1] < 0 ? '− ' + rs(-l[1]) : rs(l[1])) : l[1]}</td></tr>`).join('')}<tr class="t"><td>Total a year</td><td>${rs(q.total)}</td></tr></table>`; }
   function quotesPage(pid) {
     const p = P[pid]; if (!p) return home();
+    if (p.group) return plansPage(pid);
     const o = opts(pid); const list = quotes(pid);
     let note = '';
     if (p.cat === 'vehicle') {
@@ -296,7 +368,7 @@
     if (pid === 'vector' && S.policies.some(x => x.product === 'health')) note = `<div class="notice warn"><i class="ph-fill ph-warning"></i><div>Your health plan already pays for these illnesses in hospital. This adds a cash payout on top.</div></div>`;
     const cards = list.map((x, i) => qcard(pid, x, i) + (i === 1 ? `<div class="q-expert"><i class="ph-fill ph-headset big"></i><div><b>Can't decide between these?</b><span>An expert compares them with you in about 5 minutes. Free.</span></div>${callBtn('btn-p btn-sm', 'Call ' + PHONE, p.name + ' quotes')}</div>` : '')).join('');
     page(p.cat, `<div class="wrap"><div class="crumb"><a href="#/">Home</a><i class="ph-bold ph-caret-right"></i><a href="#/p/${pid}">${p.name}</a><i class="ph-bold ph-caret-right"></i><span>Quotes</span></div>
-      <div class="phead" style="padding-bottom:18px"><h1>${p.insurers.length} quotes for ${p.name}</h1><p>Same cover at every insurer, sorted by price. Change anything on the left and prices update.</p></div>
+      <div class="phead" style="padding-bottom:18px"><h1>${p.insurers.length} quotes for ${p.name}</h1><p>Same cover at every insurer, sorted by price. Change your cover and prices update.</p></div>
       <div class="q-layout">${qform(pid)}<div>
         <div class="q-top"><span class="small muted"><b style="color:var(--ink)">${list.length}</b> plans · prices for 1 year</span><span class="sort">Sort by <select data-on="sort"><option value="price" ${S.sort === 'price' ? 'selected' : ''}>Lowest price</option><option value="pop" ${S.sort === 'pop' ? 'selected' : ''}>Most chosen</option></select></span></div>
         ${note ? `<div style="margin-bottom:14px">${note}</div>` : ''}${cards}
@@ -386,8 +458,8 @@
       const v = p.cat === 'vehicle' ? veh(pid) : null;
       const isDef = (c.email || '').trim().toLowerCase() === PROFILE.defaultEmail;
       body = `${stepper('details')}
-        <div class="panel"><h3><i class="ph-fill ph-users"></i>${p.cat === 'vehicle' ? 'Owner' : 'Who is covered'}</h3>${people.map(x => `<div class="person"><span class="av"><i class="ph-duotone ph-${x[2]}"></i></span><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div><span class="chip"><i class="ph-fill ph-seal-check"></i>KYC verified</span></div>`).join('')}
-          <p class="tiny" style="margin:12px 0 0">Names and dates of birth come from your verified KYC. To change them, call ${PHONE}.</p></div>
+        <div class="panel"><h3><i class="ph-fill ph-users"></i>${p.cat === 'vehicle' ? 'Owner' : 'Who is covered'}</h3>${people.map(x => `<div class="person"><span class="av"><i class="ph-duotone ph-${x[2]}"></i></span><div><b>${esc(x[0])}</b><span>${esc(x[1])}</span></div></div>`).join('')}
+          ${kycBox()}</div>
         ${v ? `<div class="panel"><h3><i class="ph-fill ph-${p.icon}"></i>Vehicle</h3><div class="form"><div class="inp"><label>Registration</label><input value="${v.reg}" disabled></div><div class="inp"><label>Make and model</label><input value="${v.make} ${v.model} ${v.variant}" disabled></div><div class="inp"><label>Engine number</label><input value="${v.engine}" disabled></div><div class="inp"><label>Chassis number</label><input value="${v.chassis}" disabled></div></div><p class="tiny" style="margin:10px 0 0">Fetched from the RC on VAHAN. Check these match your RC.</p></div>` : ''}
         ${pid === 'valuables' ? `<div class="panel"><h3><i class="ph-fill ph-device-mobile"></i>Device</h3><div class="form"><div class="inp"><label>Model</label><input value="${PROFILE.phone.model}" disabled></div><div class="inp"><label>IMEI</label><input value="${PROFILE.phone.imei}" disabled></div><div class="inp"><label>Invoice value</label><input value="${rs(PROFILE.phone.value)}" disabled></div><div class="inp"><label>Bought on</label><input value="${fmtDate(PROFILE.phone.bought)}" disabled></div></div></div>` : ''}
         <div class="panel"><h3><i class="ph-fill ph-address-book"></i>Contact</h3><div class="form">
@@ -396,7 +468,7 @@
           <div class="inp full"><label>Address</label><input value="${PROFILE.address}, ${PROFILE.city} ${PROFILE.pin}" disabled></div>
           ${p.cat !== 'vehicle' || !c.o.paOut ? `<div class="inp"><label>Nominee</label><select data-on="nominee">${[PROFILE.spouse.name + '|Spouse'].concat(PROFILE.kids.map(k => k.name + '|Son')).concat(['Sunita Mehta|Mother']).map(n => { const [nm, rel] = n.split('|'); return `<option ${c.nominee === nm ? 'selected' : ''} value="${nm}">${nm} (${rel})</option>`; }).join('')}</select></div>` : ''}
         </div></div>
-        <div class="co-actions"><a class="btn btn-s" href="#/q/${pid}"><i class="ph-bold ph-arrow-left"></i>Back to quotes</a><button class="btn btn-p btn-lg" data-act="next" data-to="questions">Continue <i class="ph-bold ph-arrow-right"></i></button></div>`;
+        <div class="co-actions"><a class="btn btn-s" href="#/q/${pid}"><i class="ph-bold ph-arrow-left"></i>Back</a><button class="btn btn-p btn-lg" data-act="next" data-to="questions">Continue <i class="ph-bold ph-arrow-right"></i></button></div>`;
     }
     if (step === 'questions') {
       let blocked = false; let serious = false;
@@ -421,14 +493,14 @@
     if (step === 'review') {
       const q = coQuote(); const ins = p.insurers.find(i => i.id === c.ins);
       const free = (p.cat === 'health') ? 'You have a 30-day free-look period: cancel for a refund, less a small charge for the days covered and any medical tests.' : p.cat === 'vehicle' ? 'You can cancel any time; the unused premium is refunded as per the insurer\'s short-period scale. Third-party cover cannot be cancelled while the vehicle is registered without proof of another policy.' : 'You can cancel within 15 days for a full refund if no claim is made.';
-      const cs = [['excl', 'I have read what is not covered and the waiting periods.'], ['true', 'My answers are true and complete. I understand a wrong answer can lead to a claim being refused.'], ['share', `I agree to share my details and KYC with ${INSURERS[c.ins].name} to issue and service this policy.`]];
+      const cs = [['excl', 'I have read what is not covered and the waiting periods.'], ['true', 'My answers are true and complete. I understand a wrong answer can lead to a claim being refused.'], ['share', `I agree to share my details and KYC with ${INSURERS[c.ins].name} to issue and service this policy.`]].concat(p.group ? [['grp', `I agree to join the group policy held by ${X.MPH} (master policyholder) and insured by ${INSURERS[c.ins].name}.`]] : []);
       const all = cs.every(x => c.c[x[0]]);
       body = `${stepper('review')}
         <div class="panel"><h3><i class="ph-fill ph-file-text"></i>Your plan</h3><table class="brk">${summaryKV(pid, c.o, q).map(k => `<tr><td>${k[0]}</td><td>${esc(k[1])}</td></tr>`).join('')}<tr><td>Insurer</td><td>${INSURERS[c.ins].name}</td></tr>${summaryKV(pid, c.o, q).some(k => k[1] === ins.plan) ? '' : `<tr><td>Insurer's plan</td><td>${ins.plan}</td></tr>`}<tr><td>Policy starts</td><td>${fmtDate(startDate(pid, c.o))}</td></tr><tr><td>Policy copy to</td><td>${esc(c.email)}</td></tr><tr><td>Nominee</td><td>${esc(c.nominee)}</td></tr></table></div>
         <div class="panel"><h3><i class="ph-fill ph-warning-circle"></i>Read before you pay</h3><div class="excl" tabindex="0"><b>Not covered</b><ul>${p.notCovered.map(x => `<li>${x}</li>`).join('')}</ul><b>Waiting periods</b><ul>${p.waiting.map(w => `<li>${w[0]}: ${w[1]}</li>`).join('')}</ul>${(c.chips.ped || []).length ? `<b>Declared conditions</b><ul><li>${c.chips.ped.join(', ')}: covered after 36 months.</li></ul>` : ''}<b>Cancellation</b><ul><li>${free}</li></ul></div>
-          <div class="notice info" style="margin-top:12px"><i class="ph-fill ph-seal-check"></i><div>KYC verified through CKYC with your PAN. No documents needed.</div></div></div>
+          <div class="notice info" style="margin-top:12px"><i class="ph-fill ph-seal-check"></i><div>KYC completed through CKYC.</div></div></div>
         <div class="panel"><h3><i class="ph-fill ph-check-square"></i>Your consent</h3>${cs.map(x => `<label class="consent ${c.c[x[0]] ? 'on' : ''}"><input type="checkbox" data-on="consent" data-k="${x[0]}" ${c.c[x[0]] ? 'checked' : ''}><span>${x[1]}</span></label>`).join('')}</div>
-        <div class="co-actions"><a class="btn btn-s" href="#/buy/${pid}/questions"><i class="ph-bold ph-arrow-left"></i>Back</a><button class="btn btn-p btn-lg" data-act="next" data-to="pay" ${all ? '' : 'disabled'}>Pay ${rs(q.total)} <i class="ph-bold ph-lock-simple"></i></button>${all ? '' : '<span class="tiny">Tick all three to continue.</span>'}</div>`;
+        <div class="co-actions"><a class="btn btn-s" href="#/buy/${pid}/questions"><i class="ph-bold ph-arrow-left"></i>Back</a><button class="btn btn-p btn-lg" data-act="next" data-to="pay" ${all ? '' : 'disabled'}>Pay ${rs(q.total)} <i class="ph-bold ph-lock-simple"></i></button>${all ? '' : '<span class="tiny">Tick all to continue.</span>'}</div>`;
     }
     if (step === 'pay') body = payPane();
     page(p.cat, `<div class="wrap"><div class="crumb"><a href="#/">Home</a><i class="ph-bold ph-caret-right"></i><a href="#/q/${pid}">${p.name} quotes</a><i class="ph-bold ph-caret-right"></i><span>Checkout</span></div><div class="co"><div class="fade">${body}</div>${coSummary(step)}</div></div>`);
@@ -490,9 +562,9 @@
       return `<div class="xs-item ${bought ? 'bought' : ''}"><span class="ic" style="background:${ART[r.id][0]}">${art(r.id)}</span><div><h4>${P[r.id].name}</h4><p>${r.f.why}</p>${bought ? `<p style="color:var(--g-deep);font-weight:600"><i class="ph-fill ph-check-circle"></i> Added · ${esc(bought)}</p>` : ''}</div>
         <div class="r">${bought ? `<a class="btn btn-s btn-sm" href="#/policy/${S.policies.find(x => x.policyNo === bought).id}">View policy</a>` : `<div><b>${rs(pr)}</b><small>a year · ${INSURERS[ri.id].short}</small></div><div style="display:flex;gap:6px;margin-top:8px;justify-content:flex-end;flex-wrap:wrap"><a class="btn btn-ghost btn-sm" href="#/q/${r.id}">Compare</a>${FULL.includes(r.id) ? `<button class="btn btn-p btn-sm" data-act="buy" data-pid="${r.id}" data-ins="${ri.id}">Continue</button>` : `<button class="btn btn-p btn-sm" data-act="quick" data-pid="${r.id}">Add</button>`}</div>${FULL.includes(r.id) ? '<small style="display:block;margin-top:6px">Needs a few health questions</small>' : ''}`}</div></div>`; }).join('');
     page('', `<div class="wrap" style="max-width:1080px">
-      <div class="done-hero fade"><div class="tick"><i class="ph-bold ph-check"></i></div><span class="eyebrow" style="color:var(--g-bright)">Policy issued</span><h1>Your ${p.name.toLowerCase()} is ${new Date(pol.start) > plus(1) ? 'confirmed' : 'active'}, ${PROFILE.first}.</h1><p>${I.name} has issued your policy. ${pol.product === 'car' || pol.product === 'bike' ? 'Cover starts ' + fmtDate(pol.start) + ', the day after your current policy ends, so there is no gap.' : 'Cover starts ' + fmtDate(pol.start) + '.'}</p>
-        <div class="done-grid"><div><span>Policy number</span><b>${pol.policyNo}</b></div><div><span>Insurer</span><b>${I.short} · ${pol.plan}</b></div><div><span>Premium paid</span><b>${rs(pol.total)}</b></div><div><span>Valid till</span><b>${fmtDate(pol.end)}</b></div></div>
-        <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap"><a class="btn btn-p" href="#/policy/${pol.id}"><i class="ph-bold ph-file-text"></i>View policy copy</a><button class="btn btn-s" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.3)" data-act="download" data-id="${pol.id}"><i class="ph-bold ph-download-simple"></i>Download PDF</button></div></div>
+      <div class="done-hero fade"><div class="tick"><i class="ph-bold ph-check"></i></div><span class="eyebrow" style="color:var(--g-bright)">${p.group ? 'Plan active' : 'Policy issued'}</span><h1>Your ${p.name.toLowerCase()} is ${new Date(pol.start) > plus(1) ? 'confirmed' : 'active'}, ${PROFILE.first}.</h1><p>${p.group ? I.name + ' has issued your Certificate of Insurance under the ' + X.MPH + ' group policy. ' : I.name + ' has issued your policy. '}${pol.product === 'car' || pol.product === 'bike' ? 'Cover starts ' + fmtDate(pol.start) + ', the day after your current policy ends, so there is no gap.' : 'Cover starts ' + fmtDate(pol.start) + '.'}</p>
+        <div class="done-grid"><div><span>${p.group ? 'Certificate no.' : 'Policy number'}</span><b>${pol.policyNo}</b></div><div><span>Insurer</span><b>${I.short} · ${pol.plan}</b></div><div><span>${p.group ? 'Amount paid' : 'Premium paid'}</span><b>${rs(pol.total)}</b></div><div><span>Valid till</span><b>${fmtDate(pol.end)}</b></div></div>
+        <div style="display:flex;gap:10px;margin-top:22px;flex-wrap:wrap"><a class="btn btn-p" href="#/policy/${pol.id}"><i class="ph-bold ph-file-text"></i>${p.group ? 'View certificate' : 'View policy copy'}</a><button class="btn btn-s" style="background:transparent;color:#fff;border-color:rgba(255,255,255,.3)" data-act="download" data-id="${pol.id}"><i class="ph-bold ph-download-simple"></i>Download PDF</button></div></div>
 
       <div class="grid" style="grid-template-columns:1.1fr .9fr;margin-top:24px;align-items:start" id="dgrid">
         <div class="xsell fade"><span class="eyebrow">Complete your protection</span><h2 style="margin-top:6px">Picked for you, now that you have ${p.short.toLowerCase()} cover</h2><p class="small muted" style="margin:8px 0 0">Your details and KYC are already verified, so each takes one tap and a separate payment. Every cover has its own policy and its own consent; nothing is pre-selected.</p>
@@ -523,7 +595,7 @@
         <div class="excl" style="margin-top:14px;max-height:130px"><b>Not covered</b><ul>${p.notCovered.slice(0, 4).map(x => `<li>${x}</li>`).join('')}</ul><b>Waiting period</b><ul>${p.waiting.map(w => `<li>${w[0]}: ${w[1]}</li>`).join('')}</ul></div>
         ${(QS[pid] || []).map(x => { const r = x[st.a[x.id]]; const sub = typeof x.sub === 'function' ? x.sub() : x.sub; return `<div class="qn" style="margin-top:12px;padding:12px 14px"><p style="font-size:14px;margin-bottom:8px">${x.q}</p>${sub ? `<div class="sub">${sub}</div>` : ''}<div class="yn"><button class="${st.a[x.id] === 'yes' ? 'on' : ''}" data-act="qaans" data-q="${x.id}" data-v="yes">Yes</button><button class="${st.a[x.id] === 'no' ? 'on' : ''}" data-act="qaans" data-q="${x.id}" data-v="no">No</button></div>${r && r.text ? `<div class="notice ${r.type}"><i class="ph-fill ph-info"></i><div>${r.text}${r.cta ? `<div class="na">${callBtn('btn-p btn-sm', 'Talk to an expert', p.name + ' cross-sell · ' + x.id)}</div>` : ''}</div></div>` : ''}</div>`; }).join('')}
         <label class="consent ${st.c1 ? 'on' : ''}" style="margin-top:14px"><input type="checkbox" data-on="qa" data-k="c1" ${st.c1 ? 'checked' : ''}><span>I have read what is not covered and want to buy this cover.</span></label>
-        <label class="consent ${st.c2 ? 'on' : ''}"><input type="checkbox" data-on="qa" data-k="c2" ${st.c2 ? 'checked' : ''}><span>Use my verified details and KYC, and share them with ${I.short} for this policy.</span></label>
+        <label class="consent ${st.c2 ? 'on' : ''}"><input type="checkbox" data-on="qa" data-k="c2" ${st.c2 ? 'checked' : ''}><span>Use my details and KYC on file, and share them with ${I.short} for this policy.</span></label>
         ${st.busy ? `<div class="processing" style="padding:20px"><div class="spin"></div><b>Approve ${rs(q.total)} on your UPI app</b></div>` : `<button class="btn btn-p btn-lg btn-block" style="margin-top:14px" data-act="qapay" ${st.c1 && st.c2 && !(QS[pid] || []).some(x => (x[st.a[x.id]] || {}).block) ? '' : 'disabled'}><i class="ph-bold ph-lightning"></i>Pay ${rs(q.total)} with arjunmehta@upi</button><p class="tiny" style="text-align:center;margin:10px 0 0">Want a different insurer or cover? <a href="#/q/${pid}" style="color:var(--g-dark);font-weight:600">Compare all quotes</a></p>`}
       </div>`);
     };
@@ -555,20 +627,20 @@
       </style>
       <div class="docbar noprint"><div class="wrap"><a class="btn btn-s btn-sm" href="#/done/${pol.id}"><i class="ph-bold ph-arrow-left"></i>Back</a><b style="font-family:var(--fd);flex:1">Policy copy · ${pol.policyNo}</b><button class="btn btn-p btn-sm" data-act="print"><i class="ph-bold ph-download-simple"></i>Download PDF</button></div></div>
       <div class="docw"><div class="doc"><div class="wm"><span>SPECIMEN</span></div>
-        <div class="dstrip"><a class="brand" href="#/"><img src="/access/symbo-mark.png" alt=""><span>Symbo<b>Shop</b></span></a><div class="r"><span>${p.cat === 'vehicle' ? 'Certificate of Insurance and Policy Schedule' : 'Policy Schedule'}</span><b>${pol.policyNo}</b></div></div>
+        <div class="dstrip"><a class="brand" href="#/"><img src="/access/symbo-mark.png" alt=""><span>Symbo<b>Shop</b></span></a><div class="r"><span>${p.cat === 'vehicle' ? 'Certificate of Insurance and Policy Schedule' : p.group ? 'Certificate of Insurance · Group policy' : 'Policy Schedule'}</span><b>${pol.policyNo}</b></div></div>
         <div class="dhero"><div><span class="eyebrow" style="color:var(--g-bright)">${p.name}</span><h2 style="margin-top:6px">${pol.plan}</h2><p>Issued ${fmtDate(pol.issued)} · Payment ref ${pol.payRef}</p></div><div class="ilg"><img src="${I.logo}" alt="${esc(I.name)}"></div></div>
-        <div class="dsec"><h4>Policyholder <span style="color:var(--g)">● Active</span></h4><div class="dgrid">
+        <div class="dsec"><h4>${p.group ? 'Member' : 'Policyholder'} <span style="color:var(--g)">● Active</span></h4><div class="dgrid">
           <div><span>Name</span><b>${pr.first} ${pr.last}</b></div><div><span>Mobile</span><b>+91 ${pr.mobile}</b></div><div><span>Email</span><b style="word-break:break-all">${esc(pol.email)}</b></div>
           <div><span>Address</span><b>${pr.address}, ${pr.city} ${pr.pin}</b></div><div><span>Period of insurance</span><b>${fmtDate(pol.start)} to ${fmtDate(pol.end)}</b></div><div><span>Insurer</span><b>${I.name}</b></div>
-          ${pol.nominee && !(p.cat === 'vehicle' && pol.o.paOut) ? `<div><span>Nominee</span><b>${esc(pol.nominee)}</b></div>` : ''}<div><span>${p.cat === 'vehicle' ? 'IDV' : 'Sum insured'}</span><b>${pol.si ? rs(pol.si) : 'Third-party only'}</b></div><div><span>Distributed by</span><b>Symbo · SymboShop</b></div></div></div>
+          ${pol.nominee && !(p.cat === 'vehicle' && pol.o.paOut) ? `<div><span>Nominee</span><b>${esc(pol.nominee)}</b></div>` : ''}<div><span>${p.cat === 'vehicle' ? 'IDV' : 'Sum insured'}</span><b>${pol.si ? rs(pol.si) : 'Third-party only'}</b></div><div><span>Insurance broker</span><b>Symbo</b></div>${p.group ? `<div><span>Master policyholder</span><b>${X.MPH}</b></div><div><span>Master policy no.</span><b>MP/${pol.ins.slice(0, 3).toUpperCase()}/VIV/26/00417</b></div>` : ''}</div></div>
         ${v ? `<div class="dsec"><h4>Vehicle</h4><div class="dgrid"><div><span>Registration</span><b>${v.reg}</b></div><div><span>Make and model</span><b>${v.make} ${v.model} ${v.variant}</b></div><div><span>Year · cc · fuel</span><b>${new Date(v.regDate).getFullYear()} · ${v.cc} cc · ${v.fuel}</b></div><div><span>Engine no.</span><b>${v.engine}</b></div><div><span>Chassis no.</span><b>${v.chassis}</b></div><div><span>No-claim bonus</span><b>${pol.o.plan === 'tp' ? 'n/a' : (pol.kv.find(k => k[0] === 'No-claim bonus') || ['', '0%'])[1]}</b></div></div></div>` : ''}
         ${pol.product === 'valuables' ? `<div class="dsec"><h4>Device</h4><div class="dgrid"><div><span>Model</span><b>${pr.phone.model}</b></div><div><span>IMEI</span><b>${pr.phone.imei}</b></div><div><span>Invoice value</span><b>${rs(pr.phone.value)}</b></div></div></div>` : ''}
         <div class="dsec"><h4>Insured ${insured.length > 1 ? 'members' : 'person'}</h4><table class="dt"><tr><th>Name</th><th>Relation</th><th>Date of birth</th><th>Gender</th></tr>${insured.map(m => `<tr><td>${m[0]}</td><td>${m[1]}</td><td>${fmtDate(m[2])}</td><td>${m[3]}</td></tr>`).join('')}</table>${pol.declared && pol.declared.length ? `<p style="font-size:12.5px;margin:10px 0 0;color:var(--amber)">Declared conditions: ${pol.declared.join(', ')}. Covered after 36 months of continuous cover.</p>` : ''}</div>
         <div class="dsec"><h4>Cover and premium</h4><div class="dcols"><table class="dt">${pol.kv.map(k => `<tr><td>${k[0]}</td><td class="r">${esc(k[1])}</td></tr>`).join('')}</table>
-          <table class="dt">${pol.lines.map(l => `<tr><td>${l[0]}</td><td class="r">${typeof l[1] === 'number' ? (l[1] < 0 ? '− ' + rs(-l[1]) : rs(l[1])) : l[1]}</td></tr>`).join('')}<tr><td><b>Total premium paid</b></td><td class="r"><b>${rs(pol.total)}</b></td></tr></table></div></div>
+          <table class="dt">${pol.lines.map(l => `<tr><td>${l[0]}</td><td class="r">${typeof l[1] === 'number' ? (l[1] < 0 ? '− ' + rs(-l[1]) : rs(l[1])) : l[1]}</td></tr>`).join('')}<tr><td><b>${p.group ? 'Total paid' : 'Total premium paid'}</b></td><td class="r"><b>${rs(pol.total)}</b></td></tr></table></div></div>
         <div class="dsec"><h4>What's covered and what's not</h4><div class="dcols"><ul>${p.covered.map(x => `<li>${x}</li>`).join('')}</ul><ul style="color:var(--muted)">${p.notCovered.map(x => `<li>${x}</li>`).join('')}</ul></div>
           <p style="font-size:12.5px;margin:12px 0 0"><b>Waiting periods:</b> ${p.waiting.map(w => w[0] + ': ' + w[1]).join('; ')}.</p></div>
-        <div class="dsec"><h4>Claims</h4><div class="dcols"><div style="font-size:13px"><b style="font-family:var(--fd)">Through Symbo</b><br>Call ${PHONE}<br>support@symboinsurance.com<br>Mon to Sat, 9 AM to 6 PM; claims intimation 24x7</div><div style="font-size:13px"><b style="font-family:var(--fd)">Steps</b><ol style="margin:4px 0 0;padding-left:18px">${p.claim.map(c => `<li>${c[0]}</li>`).join('')}</ol></div></div></div>
+        ${p.group ? `<div class="dsec"><h4>Services included (provided by ${X.MPH})</h4><table class="dt">${p.vas.map(v => `<tr><td>${v[1]}</td><td class="r">${v[2]}</td></tr>`).join('')}</table></div>` : ''}<div class="dsec"><h4>Claims</h4><div class="dcols"><div style="font-size:13px"><b style="font-family:var(--fd)">Through Symbo</b><br>Call ${PHONE}<br>support@symboinsurance.com<br>Mon to Sat, 9 AM to 6 PM; claims intimation 24x7</div><div style="font-size:13px"><b style="font-family:var(--fd)">Steps</b><ol style="margin:4px 0 0;padding-left:18px">${p.claim.map(c => `<li>${c[0]}</li>`).join('')}</ol></div></div></div>
         <div class="dsec" style="font-size:12px;color:var(--muted)"><b style="color:var(--ink)">Important.</b> This schedule must be read with the policy wording of ${I.name}, which forms part of the contract. ${p.cat === 'health' ? 'You have a free-look period of 30 days from receipt of this policy.' : ''} If the information given in the proposal is untrue or incomplete, the insurer may refuse a claim. For grievances, write to support@symboinsurance.com; if not resolved in 14 days, use Bima Bharosa (bimabharosa.irdai.gov.in) or the Insurance Ombudsman.</div>
         <div class="dfoot"><span>Insurance is the subject matter of solicitation.</span><span>Generated ${fmtDate(new Date())} · Page 1 of 1</span></div>
       </div></div>`;
@@ -685,7 +757,7 @@
     cmpclear() { S.cmp = []; render(true); },
     compare(d) { compareModal(d.pid); },
     buy(d) { startCheckout(d.pid, d.ins); },
-    next(d) { if (d.to === 'questions') { const e = document.getElementById('em'); if (e && !/^\S+@\S+\.\S+$/.test(e.value.trim())) { e.focus(); toast('Enter a valid email for your policy copy.', 'warning'); return; } } go('#/buy/' + S.co.pid + '/' + d.to); },
+    next(d) { if (d.to === 'questions' && !S.kyc) { toast('Complete your KYC to continue.', 'identification-card'); kycSheet(); return; } if (d.to === 'questions') { const e = document.getElementById('em'); if (e && !/^\S+@\S+\.\S+$/.test(e.value.trim())) { e.focus(); toast('Enter a valid email for your policy copy.', 'warning'); return; } } go('#/buy/' + S.co.pid + '/' + d.to); },
     ans(d) { S.co.a[d.q] = d.v; if (d.v === 'no') delete S.co.chips[d.q]; save(); render(true); },
     chip(d) { const a = S.co.chips[d.q] = S.co.chips[d.q] || []; const i = a.indexOf(d.v); if (i >= 0) a.splice(i, 1); else a.push(d.v); save(); render(true); },
     paym(d) { S.co.pay = d.m; S.co.payState = null; S.co.payErr = false; save(); render(true); },
@@ -703,7 +775,7 @@
     sendmail(d) { const e = document.getElementById('em2'); const v = (e && e.value || '').trim(); if (!/^\S+@\S+\.\S+$/.test(v) || v.toLowerCase() === PROFILE.defaultEmail) { if (e) e.focus(); toast('Enter your own email address.', 'warning'); return; } const pol = S.policies.find(x => x.id === d.id); pol.email = v; S.email = v; save(); const card = document.getElementById('mailcard'); card.innerHTML = mailCard(pol, false); mountMail(pol); toast('Policy copy sent to ' + v, 'paper-plane-tilt'); },
     changemail(d) { const pol = S.policies.find(x => x.id === d.id); const card = document.getElementById('mailcard'); card.innerHTML = mailCard(Object.assign({}, pol), true); },
     claim(d) { claimModal(d.id); },
-    clear() { S.policies = []; S.ui = {}; S.opts = {}; save(); try { sessionStorage.removeItem('symboshop.exit'); } catch (e) { } toast('Cleared.', 'trash'); render(true); }
+    clear() { S.kyc = false; LS.set('kyc', false); S.policies = []; S.ui = {}; S.opts = {}; save(); try { sessionStorage.removeItem('symboshop.exit'); } catch (e) { } toast('Cleared.', 'trash'); render(true); }
   };
   document.addEventListener('click', e => {
     const el = e.target.closest('[data-act]'); if (!el) return;
@@ -730,6 +802,51 @@
   });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
 
+  /* ── Group plans: tiers instead of insurer quotes ── */
+  function plansPage(pid) {
+    const p = P[pid], o = opts(pid), ins = p.insurers[0], I = INSURERS[ins.id]; const names = ['Lite', 'Plus', 'Max'];
+    const lab = { topup: 'top-up cover', vector: 'payout', pa: 'sum insured', fraud: 'cover a year', valuables: '' }[pid];
+    const form = pid === 'fraud' ? '' : qform(pid).replace(/<div class="fld"><span class="lab">(Top-up cover|Payout|Sum insured|Cover a year|Plan)<\/span><div class="seg"[^>]*>[\s\S]*?<\/div><\/div>/, '');
+    const cards = p.tiers.map((t, i) => {
+      const q = quote(pid, ins.id, Object.assign({}, o, pid === 'valuables' ? { tier: t } : { si: t }));
+      const cover = pid === 'valuables' ? p.options.plans.find(x => x[0] === t)[1] : inr(t);
+      return `<div class="tier ${i === 1 ? 'pop' : ''}">${i === 1 ? '<span class="chip y tg">Most chosen</span>' : ''}<span class="tn">${names[i]}</span><b class="tc">${cover}</b>${lab ? `<span class="tl">${lab}</span>` : ''}<div class="tp">${rs(q.total)}<small>/year</small></div><ul>${p.vas.map(v => `<li><i class="ph-fill ph-plus-circle"></i>${v[1]}</li>`).join('')}</ul><button class="btn ${i === 1 ? 'btn-p' : 'btn-d'} btn-block" data-x="tier" data-pid="${pid}" data-v="${t}">Choose ${names[i]}</button></div>`;
+    }).join('');
+    page(p.cat, `<div class="wrap"><div class="phead" style="padding-bottom:14px"><h1>Choose your ${p.short} plan</h1><p>Price includes GST and every service listed. <button class="lnk" style="padding:0" data-x="how" data-pid="${pid}">How this plan works</button></p></div>
+      ${form ? `<div style="margin-bottom:16px;max-width:520px" class="pform">${form}</div>` : ''}
+      <div class="tiers">${cards}</div>
+      <div class="insby l">Insured by <img src="${I.logo}" alt="${esc(I.name)}"><span>Group plan for ${X.MPH} members · Broker: Symbo</span><button class="ibtn" data-x="how" data-pid="${pid}" aria-label="How this plan works"><i class="ph-bold ph-info"></i></button></div>
+      <div class="lnks"><button class="lnk" data-x="notc" data-pid="${pid}"><i class="ph-bold ph-prohibit"></i>What's not covered</button><button class="lnk" data-x="claimi" data-pid="${pid}"><i class="ph-bold ph-lifebuoy"></i>How claims work</button></div>
+      <div class="q-expert" style="margin:18px 0 40px"><i class="ph-fill ph-headset big"></i><div><b>Not sure which plan?</b><span>An expert helps you pick in about 5 minutes. Free.</span></div>${callBtn('btn-p btn-sm', 'Call ' + PHONE, p.name + ' plans')}</div></div>`);
+  }
+  const sheetHead = t => `<div class="mh"><h3>${t}</h3><button class="x" data-act="close"><i class="ph-bold ph-x"></i></button></div>`;
+  function notSheet(pid) { const p = P[pid]; modal(`${sheetHead('What\'s not covered')}<div class="mb"><div class="notc" style="margin:0"><ul style="grid-template-columns:1fr">${p.notCovered.map(x => `<li><i class="ph-fill ph-x-circle"></i>${x}</li>`).join('')}</ul></div><h4 style="margin:18px 0 8px;font-size:15px">Waiting periods</h4><div class="waitc">${p.waiting.map(w => `<span><i class="ph-fill ph-hourglass-medium"></i><b>${w[0]}</b> ${w[1]}</span>`).join('')}</div></div>`); }
+  function claimSheet(pid) { const p = P[pid]; modal(`${sheetHead('How claims work')}<div class="mb"><div class="wait">${p.claim.map((c, i) => `<div style="background:var(--surface-2)"><b style="color:var(--ink);min-width:24px">${i + 1}</b><span><b style="min-width:0;color:var(--ink);font-family:var(--fd)">${c[0]}.</b> ${c[1]}</span></div>`).join('')}</div><div class="notice info" style="margin-top:14px"><i class="ph-fill ph-headset"></i><div>Claims help: <b>${PHONE}</b></div></div></div><div class="mf">${callBtn('btn-p btn-block', 'Call now', p.name + ' claims sheet')}</div>`); }
+  function howSheet(pid) { const p = P[pid], I = INSURERS[p.insurers[0].id];
+    modal(`${sheetHead('How this plan works')}<div class="mb"><div class="howl">
+      <div><i class="ph-duotone ph-users-three"></i><span><b>It's a group plan.</b> ${X.MPH} holds the master policy with ${I.name}. You join as a member.</span></div>
+      <div><i class="ph-duotone ph-certificate"></i><span><b>You get a Certificate of Insurance</b> in your name, with your cover and dates.</span></div>
+      <div><i class="ph-duotone ph-hand-coins"></i><span><b>Claims are paid by ${I.short}</b>, directly to you or your nominee.</span></div>
+      <div><i class="ph-duotone ph-sparkle"></i><span><b>Services</b> such as ${p.vas[0][1].toLowerCase()} are provided by ${X.MPH} and shown separately from the premium.</span></div>
+      <div><i class="ph-duotone ph-handshake"></i><span><b>Symbo is the insurance broker</b> and your contact for help and claims.</span></div></div></div>`); }
+  function kycBox() {
+    return S.kyc ? `<div class="kycbox ok"><i class="ph-fill ph-seal-check"></i><div><b>KYC complete</b><span>CKYC record matched to PAN ${PROFILE.pan.slice(0, 2)}•••••${PROFILE.pan.slice(-3)}</span></div></div>`
+      : `<div class="kycbox"><i class="ph-duotone ph-identification-card"></i><div><b>Complete your KYC</b><span>PAN and date of birth. Under a minute.</span></div><button class="btn btn-d btn-sm" data-x="kyc">Complete KYC</button></div>`;
+  }
+  function kycSheet(busy) {
+    modal(`${sheetHead('Complete your KYC')}<div class="mb">${busy ? `<div class="processing" style="padding:26px 0"><div class="spin"></div><b>Fetching your record from CKYC</b></div>` : `<div class="form" style="grid-template-columns:1fr"><div class="inp"><label>PAN</label><input value="${PROFILE.pan}" style="text-transform:uppercase"></div><div class="inp"><label>Date of birth</label><input value="${fmtDate(PROFILE.dob)}"></div></div><p class="tiny" style="margin:12px 0 0">We fetch your KYC record from CKYC using your PAN. It is shared only with the insurer you buy from.</p>`}</div>${busy ? '' : `<div class="mf"><button class="btn btn-p btn-block btn-lg" data-x="kycgo">Verify and continue</button></div>`}`);
+  }
+  document.addEventListener('click', e => {
+    const el = e.target.closest('[data-x]'); if (!el) return; const k = el.dataset.x; const pid = el.dataset.pid || curPid();
+    if (k === 'notc') notSheet(pid);
+    if (k === 'claimi') claimSheet(pid);
+    if (k === 'how') howSheet(pid);
+    if (k === 'whyrec') modal(`${sheetHead('How we pick')}<div class="mb"><p style="margin:0;color:var(--muted)">We look at your vehicles' renewal dates, the cover you already hold, your family and how you pay. Covers you already have are left out, and so is anything that would overlap.</p></div>`);
+    if (k === 'tier') { const o = opts(pid); if (pid === 'valuables') o.tier = el.dataset.v; else o.si = Number(el.dataset.v); save(); startCheckout(pid, P[pid].insurers[0].id); }
+    if (k === 'kyc') kycSheet();
+    if (k === 'kycgo') { kycSheet(true); setTimeout(() => { S.kyc = true; LS.set('kyc', true); closeModal(); toast('KYC complete.'); render(true); }, 1600); }
+  });
+
   /* ── Router ────────────────────────────── */
   function curPid() { const m = location.hash.match(/^#\/(?:q|p|buy)\/(\w+)/); return m ? m[1] : (S.co && S.co.pid); }
   function go(h) { if (location.hash === h) render(); else location.hash = h; }
@@ -746,6 +863,7 @@
     else if (r === 'policy') policyDoc(a);
     else if (r === 'print') policyDoc(a, true);
     else if (r === 'account') account();
+    else if (r === 'help') help();
     else if (r === 'recs' || h === '#recs') home();
     else home();
     if (keep) scrollTo(0, y); else if (location.hash.indexOf('recs') > -1) { const el = document.getElementById('recs'); if (el) el.scrollIntoView(); } else scrollTo(0, 0);
