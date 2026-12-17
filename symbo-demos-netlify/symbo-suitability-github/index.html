@@ -1322,12 +1322,39 @@ a:hover{color:#00c98f}
             <span style="margin-top:auto;padding-top:12px;font-family:'Inter Tight',sans-serif;font-size:15px;font-weight:600;color:#006d41;display:flex;align-items:center;gap:8px">Open SymboShop <i class="ph-bold ph-arrow-up-right"></i></span>
           </div>
         </a>
+        </sc-if>        <sc-if value="{{ showBlu }}" hint-placeholder-val="{{ true }}">
+        <a href="{{ bluUrl }}" data-screen-label="07 BluSmart" style="display:flex;flex-direction:column;background:#ffffff;border:1px solid #eaeaea;border-radius:16px;overflow:hidden;color:#1b1c1c;transition:transform .3s ease,box-shadow .3s ease,border-color .3s ease" style-hover="transform:translateY(-4px);box-shadow:0 8px 10px -6px rgba(27,28,28,.1),0 20px 25px -5px rgba(27,28,28,.1);border-color:#00c98f;color:#1b1c1c">
+          <div style="background:#0a46fa;padding:28px;display:flex;flex-direction:column;gap:12px;min-height:248px;border-bottom:1px solid #eaeaea">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:12px">
+              <span style="font-family:'Inter Tight',sans-serif;font-size:16px;font-weight:700;color:#ffffff;display:flex;align-items:center;gap:6px"><i class="ph-fill ph-lightning"></i>BluSmart</span>
+              <span style="font-size:11px;color:rgba(255,255,255,.75)">Airport ride · 14.9 km</span>
+            </div>
+            <div style="background:#ffffff;border-radius:12px;padding:12px 14px;display:flex;align-items:center;justify-content:space-between">
+              <span style="font-family:'Inter Tight',sans-serif;font-size:22px;font-weight:600;color:#0a46fa">₹368</span>
+              <span style="font-size:12px;color:#4f4f4f">Electric Sedan · 32 min</span>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;background:{{ bluBg }};border-radius:12px;padding:10px 12px;transition:background .35s ease">
+              <span style="width:30px;height:30px;border-radius:8px;background:#0a46fa;color:#fff;display:flex;align-items:center;justify-content:center"><i class="ph-fill ph-shield-check"></i></span>
+              <span style="flex:1;display:flex;flex-direction:column"><span style="font-size:13px;font-weight:600;color:#0a46fa">Airport Ride Protect</span><span style="font-size:11.5px;color:#3c4a40">{{ bluTxt }}</span></span>
+            </div>
+            <div style="margin-top:auto;background:#ffffff;color:#0a46fa;border-radius:10px;text-align:center;font-weight:600;font-size:13px;padding:9px">{{ bluCta }}</div>
+          </div>
+          <div style="padding:32px;display:flex;flex-direction:column;gap:14px;flex:1">
+            <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+              <span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;color:#006d41;text-transform:uppercase">07 / BluSmart ride protect</span>
+              <span style="font-size:11px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:#1b1c1c;background:#fdd340;padding:3px 9px;border-radius:9999px">New</span>
+            </div>
+            <h3 style="margin:0;font-family:'Inter Tight',sans-serif;font-weight:500;font-size:28px;letter-spacing:-.02em;color:#013a51">Ride insurance inside the booking</h3>
+            <p style="margin:0;font-size:15px;line-height:1.65;color:#3c4a40;text-wrap:pretty">A ride-hailing app with protection placed where riders decide: onboarding, home, the fare screen and Blu Elite. Book an airport ride, add Airport Ride Protect with one consent, ride, get the certificate and report a missed flight.</p>
+            <span style="margin-top:auto;padding-top:12px;font-family:'Inter Tight',sans-serif;font-size:15px;font-weight:600;color:#006d41;display:flex;align-items:center;gap:8px">Open BluSmart journey <i class="ph-bold ph-arrow-up-right"></i></span>
+          </div>
+        </a>
         </sc-if>        <div style="grid-column:1/-1;border:1.5px dashed #d4d4d4;border-radius:16px;padding:24px 28px;display:flex;flex-wrap:wrap;align-items:center;gap:16px;justify-content:space-between">
           <div style="display:flex;align-items:center;gap:16px">
             <div style="width:44px;height:44px;border-radius:12px;background:#ffffff;border:1px solid #eaeaea;color:#006d41;display:flex;align-items:center;justify-content:center;font-size:22px"><i class="ph-bold ph-plus"></i></div>
             <div style="display:flex;flex-direction:column;gap:2px"><span style="font-family:'Inter Tight',sans-serif;font-size:16px;font-weight:600;color:#013a51">Next demo in the pipeline</span><span style="font-size:14px;color:#4f4f4f">New Symbo journeys are added to this library as they ship.</span></div>
           </div>
-          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;color:#4f4f4f">07 / —</span>
+          <span style="font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.14em;color:#4f4f4f">08 / —</span>
         </div>
       </div>
     </div>
@@ -1345,7 +1372,7 @@ a:hover{color:#00c98f}
 class Component extends DCLogic {
   state = { pct: 100, phase: 'done', tick: 0, filter: 'All', rev: 0, now: new Date() };
   startReveal() {
-    this.rv = setInterval(() => this.setState(s => { if (s.rev >= 6) clearInterval(this.rv); return { rev: s.rev + 1 }; }), 220);
+    this.rv = setInterval(() => this.setState(s => { if (s.rev >= 7) clearInterval(this.rv); return { rev: s.rev + 1 }; }), 220);
   }
   componentDidMount() {
     const show = this.props.showLoader ?? false;
@@ -1371,19 +1398,19 @@ class Component extends DCLogic {
     const urls = {
       w: this.props.widgetUrl ?? '/demos/loanbee-checkout/', a: this.props.agentUrl ?? '/demos/suitability-agent-journey/',
       s: this.props.suitabilityUrl ?? '/demos/suitabilityengine/', m: this.props.motorUrl ?? 'https://symboagentmotordemo.netlify.app/',
-      p: this.props.petUrl ?? '/demos/pet-insurance/', x: this.props.shopUrl ?? '/demos/symboshop/',
+      p: this.props.petUrl ?? '/demos/pet-insurance/', x: this.props.shopUrl ?? '/demos/symboshop/', b: this.props.bluUrl ?? '/demos/ride-insurance-journey-blusmart/',
       j: this.props.journeyUrl ?? '/demos/agent-journey/'
     };
     const regDefs = [
       ['01', 'suitability-in-action', 'Engine', 'LIVE', urls.s], ['02', 'embedded-widget-journey', 'Embedded', 'LIVE', urls.w],
       ['03', 'agent-journey', 'Agent', 'NEW', urls.j], ['04', 'motor-agent-journey', 'Agent', 'LIVE', urls.m],
-      ['05', 'pet-insurance-journey', 'Embedded', 'LIVE', urls.p], ['06', 'symboshop-cross-sell', 'Embedded', 'NEW', urls.x]
+      ['05', 'pet-insurance-journey', 'Embedded', 'LIVE', urls.p], ['06', 'symboshop-cross-sell', 'Embedded', 'NEW', urls.x], ['07', 'blusmart-ride-protect', 'Embedded', 'NEW', urls.b]
     ];
     const registry = regDefs.map(([id, slug, type, status, url], i) => ({
       id, slug, type, status, url, sc: status === 'NEW' ? '#fdd340' : '#00c98f',
       op: rev > i ? 1 : 0, tf: rev > i ? 'none' : 'translateX(-8px)'
     }));
-    const counts = { All: 6, Engine: 1, Embedded: 3, Agent: 2 };
+    const counts = { All: 7, Engine: 1, Embedded: 4, Agent: 2 };
     const filters = Object.keys(counts).map(label => {
       const on = label === filter;
       return { label, count: String(counts[label]).padStart(2, '0'), pick: () => this.setState({ filter: label }),
@@ -1450,7 +1477,7 @@ class Component extends DCLogic {
       loaderOn: phase !== 'done',
       loaderTransform: phase === 'exit' ? 'translateY(-100%)' : 'translateY(0)',
       loaderLabel: labels[Math.min(4, Math.floor(pct / 21))],
-      registry, regFooter: '6 demos indexed · more shipping', shopRows, shopX, shopXOp: 1, shopUrl: urls.x, showShop: filter === 'All' || filter === 'Embedded', clock, filters, motorAddons, motorPremium,
+      registry, regFooter: '7 demos indexed · more shipping', bluUrl: urls.b, showBlu: filter === 'All' || filter === 'Embedded', bluBg: tick % 4 < 2 ? '#e8eeff' : '#e3f6f1', bluTxt: tick % 4 < 2 ? 'At just ₹29 · tap to add' : 'Activated · protected till your flight', bluCta: tick % 4 < 2 ? 'Confirm · ₹368' : 'Confirm · ₹397', shopRows, shopX, shopXOp: 1, shopUrl: urls.x, showShop: filter === 'All' || filter === 'Embedded', clock, filters, motorAddons, motorPremium,
       showWidget: filter === 'All' || filter === 'Embedded',
       showAgent: filter === 'All' || filter === 'Agent',
       showMotor: filter === 'All' || filter === 'Agent',
