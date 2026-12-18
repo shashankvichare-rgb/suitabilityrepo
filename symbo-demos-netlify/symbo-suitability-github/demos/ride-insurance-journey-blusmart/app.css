@@ -357,3 +357,103 @@ img{display:block;max-width:100%}
 .opt.pr{grid-column:1/-1;border-right:0!important;background:linear-gradient(90deg,#f3f6ff,#fff);padding:12px 10px}
 .opt.pr .t b{font-size:14.5px}
 .opt.pr.on{background:var(--teal-soft)}
+
+/* ════ phone fit (v2): no sideways overflow, tighter screens, safe areas ════ */
+html,body{overflow-x:hidden;width:100%}
+.screen *{min-width:0}
+.phone .f{min-width:0}
+.phone .f input{width:100%;min-width:0}
+.phone .go{flex:none}
+@media (max-width:860px){
+  html,body{height:100%;overflow:hidden;overscroll-behavior:none}
+  .stage{height:100%;height:100dvh;min-height:0;display:block}
+  .device{height:100%;height:100dvh;max-width:100vw}
+  .screen{padding-top:env(safe-area-inset-top)}
+  .bar{padding-bottom:calc(12px + env(safe-area-inset-bottom))}
+  .bn{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+  .pad{padding:0 16px}
+  .top{padding:10px 12px 8px}
+  /* sign in */
+  .lg{padding-top:12px}
+  .co2{padding:4px 12px 6px;border-radius:14px}
+  .co2 b{font-size:14px;padding:3px 14px}.co2 span{font-size:12px}
+  .lg h1{font-size:20px;margin-top:12px}.lg h1 em{font-size:23px}
+  .lg .usp{font-size:12px}
+  .promo{width:100%;max-width:300px;height:190px;margin-top:14px;border-radius:20px}
+  .promo .car{top:10px;left:-10px;right:-10px}
+  .ticket{left:28px;right:28px;bottom:12px;padding:8px}
+  .ticket b{font-size:24px}.ticket small{font-size:11px}
+  .phone{margin-top:16px;gap:8px}
+  .phone .f{height:50px;padding:0 10px;gap:8px}
+  .phone .go{width:52px;height:50px}
+  .fine{font-size:11.5px;margin-top:10px}
+  .otp{gap:7px}.otp input{width:42px;height:50px;font-size:20px}
+  /* onboarding */
+  .ob .art{height:min(300px,40vh)}
+  .ob .art .bub{width:60px;height:60px;font-size:28px}
+  .ob .tx{padding:16px 18px 0}
+  .ob h2{font-size:19px}
+  .ob ul{gap:9px;margin-top:10px}.ob li{font-size:13.5px}
+  .ob .nav{padding:12px 18px calc(14px + env(safe-area-inset-bottom))}
+  /* home */
+  .hh{padding:12px 16px 58px}.hh h1{font-size:22px}
+  .svc{margin:-48px 14px 0;gap:8px}
+  .svc button{font-size:12px;padding:8px 4px 10px}.svc button img{height:36px}
+  .rp{margin:12px 14px 0;min-height:110px}.rp b{font-size:15px}.rp img{width:140px}
+  .welcome{margin:12px 14px 0;width:calc(100% - 28px)!important}
+  .sec{margin:16px 16px 8px;font-size:16px}
+  .hrow{padding:0 16px 4px}
+  .tile{width:220px;height:134px}
+  /* product */
+  .ph-hero{padding:10px 16px 22px;border-radius:0 0 36px 36px}
+  .ph-hero .wm{height:24px}.ph-hero .cars{margin:8px -6% 4px}
+  .ph-hero h1{font-size:23px}.ph-hero p{font-size:12.5px}
+  .pp-price{margin:-16px 14px 0}.pp-price b{font-size:21px}
+  .ph-sec{font-size:16px;margin:18px 0 12px}
+  .covg{gap:14px 8px;padding:0 14px}.cov .i{width:60px;height:60px;font-size:32px;border-radius:14px}.cov span{font-size:12.5px}
+  .air-l{margin:4px 14px 0}.air-l div{font-size:12.5px}
+  .how,.faq{margin-left:14px;margin-right:14px}
+  /* where / ride / confirm */
+  .wt{padding:0 16px}
+  .tabs{margin:10px 0}
+  .when{margin-top:10px}
+  .flight{margin-top:10px;padding:10px 12px}
+  .map{height:min(300px,36vh)!important}
+  .veh{padding:10px 14px;gap:8px}
+  .vc img{width:80px}
+  .info{font-size:12px;padding:8px 14px}
+  .info i{font-size:22px}
+  .fare{padding:8px 0 2px}.fare b{font-size:26px}.fare s{font-size:15px}
+  .opts{margin:6px 12px 0}
+  .opt{min-height:52px;padding:9px 6px}
+  .opt.pr{padding:10px 8px}
+  .hint{margin:6px 12px 0}
+  .nudge{left:12px;right:12px;bottom:10px;font-size:12.5px;padding:5px 8px 5px 5px}
+  .nudge .ic{width:30px;height:30px;font-size:18px}
+  /* sheet */
+  .sheet{max-height:88%}
+  .sheet .bd{padding:0 16px 4px}.sheet .hd{padding:8px 16px 0}
+  .sheet .ft{padding:10px 16px calc(12px + env(safe-area-inset-bottom))}
+  .covl div{padding:7px 0;font-size:12.5px}
+  .sh-price{margin:10px 0 2px}.sh-price b{font-size:23px}
+  .cons{font-size:12px;padding:8px 10px}
+  .btn{height:48px;font-size:15px}
+  /* trip & after */
+  .drv{margin:-14px 12px 0;padding:12px}
+  .acts button i{width:38px;height:38px;font-size:18px}
+  .pcard{margin:10px 12px 0;padding:10px 12px}
+  .prog,.eta{margin-left:12px;margin-right:12px}
+  .dn{padding:0 16px}.dn .tk{width:58px;height:58px;font-size:30px;margin:8px auto}
+  .dn h2{font-size:18px}
+  .bill{margin-top:12px}.bill div{padding:7px 0;font-size:13px}
+  .stars{margin:8px 0 2px}.stars button{font-size:26px}
+  .up{margin-top:12px;padding:12px 14px}
+  .cert{margin:2px 12px 14px}
+  .el .lgo{width:76px;height:76px;font-size:46px}.el h1{font-size:25px}
+  .el .tri i{width:52px;height:52px;font-size:26px}
+}
+@media (max-width:360px){
+  .svc button span{font-size:11px}
+  .opts{grid-template-columns:1fr}
+  .opt:nth-child(odd){border-right:0}
+}@media (max-width:860px){input,textarea,select,.field input,.field textarea{font-size:16px!important}}
