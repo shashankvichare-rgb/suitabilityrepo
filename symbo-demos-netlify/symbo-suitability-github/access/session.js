@@ -2,7 +2,9 @@
    A corner menu button: who is signed in, the demos they can open, share access (team) and sign out.
    Next to it, on every page, a small "Private screening · Confidential" tag.
    Guests also get a name/email watermark, a countdown, auto sign-out and a revocation check every 45 s.
-   A page can lift the button above its own bottom bar with <body data-symbo-menu-bottom="84">. */
+   A page can lift the button above its own bottom bar with <body data-symbo-menu-bottom="84">.
+   Presenting mode: "Hide while presenting" tucks the button and tag away behind a thin tab on the left edge;
+   tapping the tab, or pressing H, brings them back. The choice is remembered on this device across demos. */
 (() => {
   const S = window.__SYMBO_SESSION;
   if (!S || window.__symboLayer) return;
@@ -74,6 +76,10 @@
   .conf { position: fixed; left: var(--cl, 104px); bottom: calc(var(--b, 14px) + 6px); z-index: 2147483646; height: 32px; padding: 0 10px; display: flex; flex-direction: column; justify-content: center; gap: 4px; border-radius: 10px; background: rgba(1,26,20,.62); color: rgba(255,255,255,.82);
     font: 500 8.5px/1 'JetBrains Mono', ui-monospace, Menlo, Consolas, monospace; letter-spacing: .14em; text-transform: uppercase; white-space: nowrap; pointer-events: none; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transition: bottom .2s; }
   .note { margin: 10px 6px 2px; font-size: 11px; line-height: 1.4; color: rgba(255,255,255,.5); }
+  .item small { display: block; font-size: 11px; color: rgba(255,255,255,.5); margin-top: 2px; }
+  .handle { all: unset; position: fixed; left: 0; top: 50%; transform: translateY(-50%); z-index: 2147483647; width: 22px; height: 72px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .handle::before { content: ''; position: absolute; left: 0; top: 10px; bottom: 10px; width: 5px; border-radius: 0 5px 5px 0; background: rgba(1,26,20,.42); box-shadow: 0 0 0 1px rgba(255,255,255,.35); transition: width .15s, background .15s; }
+  .handle:hover::before, .handle:focus-visible::before { width: 8px; background: #00c98f; }
   @media (max-width: 560px) {
     .conf { height: 20px; padding: 0 8px; border-radius: 99px; bottom: calc(var(--b, 14px) + 11px); } .conf .long { display: none; }
     .fab { left: 10px; height: 42px; } .fab .who { display: none; }
@@ -84,7 +90,8 @@
     play: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10 8.5v7l6-3.5z"/></svg>',
     share: '<svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.7 15.4 6.5M8.6 13.3l6.8 4.2"/></svg>',
     out: '<svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>',
-    app: '<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 7v7M9 11.5l3 3 3-3M10 18.5h4"/></svg>'
+    app: '<svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M12 7v7M9 11.5l3 3 3-3M10 18.5h4"/></svg>',
+    hide: '<svg viewBox="0 0 24 24"><path d="M3 3l18 18M10.6 10.6a2 2 0 0 0 2.8 2.8M9.9 5.1A10 10 0 0 1 12 5c5 0 9 4.5 10 7a12.6 12.6 0 0 1-3.2 4.3M6.6 6.6A12.5 12.5 0 0 0 2 12c1 2.5 5 7 10 7a9.8 9.8 0 0 0 4.4-1"/></svg>'
   };
 
   function build() {
@@ -103,10 +110,12 @@
         ${demos ? `<p class="sec">Demos</p>${demos}` : ''}
         ${!guest ? `<p class="sec">Team</p><a href="/access/admin/">${ICON.share}<span>Share access</span></a>` : ''}
         <button class="item inst" type="button" hidden>${ICON.app}<span>${ios ? 'Add to Home Screen' : 'Install as an app'}</span></button>
+        <button class="item pres" type="button">${ICON.hide}<span>Hide while presenting<small>Tap the thin tab on the left edge to bring it back</small></span></button>
         <button class="item out" type="button">${ICON.out}<span>Sign out</span></button>
         <p class="note">For private screening only. Confidential.</p>
       </nav>
-      <span class="conf"><span class="long">Private screening</span><span>Confidential</span></span>`;
+      <span class="conf"><span class="long">Private screening</span><span>Confidential</span></span>
+      <button class="handle" type="button" aria-label="Show demo menu" hidden></button>`;
     const inst = root.querySelector('.inst'), banner = root.querySelector('.banner');
     showInstall = () => { inst.hidden = standalone || !(installEvent || ios); };
     showInstall();
@@ -122,6 +131,23 @@
     root.querySelector('.out').onclick = signOut;
     document.addEventListener('click', () => toggle(false));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') toggle(false); });
+    /* presenting mode */
+    const handle = root.querySelector('.handle'), conf = root.querySelector('.conf');
+    const KEY = 'symbo.presenting';
+    const setPresenting = (on, hint) => {
+      fab.hidden = on; conf.hidden = on; handle.hidden = !on; if (on) toggle(false);
+      try { on ? localStorage.setItem(KEY, '1') : localStorage.removeItem(KEY); } catch {}
+      if (hint) { banner.textContent = on ? 'Menu hidden for presenting. Tap the thin tab on the left edge, or press H, to bring it back.' : 'Menu is back.'; banner.classList.add('show'); clearTimeout(banner._t); banner._t = setTimeout(() => banner.classList.remove('show'), on ? 4500 : 1800); }
+    };
+    let saved = false; try { saved = localStorage.getItem(KEY) === '1'; } catch {}
+    setPresenting(saved, false);
+    root.querySelector('.pres').onclick = e => { e.stopPropagation(); setPresenting(true, true); };
+    handle.onclick = e => { e.stopPropagation(); setPresenting(false, false); toggle(true); };
+    document.addEventListener('keydown', e => {
+      if ((e.key !== 'h' && e.key !== 'H') || e.ctrlKey || e.metaKey || e.altKey) return;
+      const el = e.target; if (el && (el.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName))) return;
+      setPresenting(!fab.hidden, true);
+    });
     return { host, root, fab, total: Math.max(1, exp - Date.now()) };
   }
 
